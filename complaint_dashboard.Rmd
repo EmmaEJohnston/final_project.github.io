@@ -1,0 +1,75 @@
+---
+title: "Real-Time Monitoring of 311 Pigeon-Related Complaints"
+output: 
+  flexdashboard::flex_dashboard:
+    navbar:
+      - {title: "Back to Website", href: "https://github.com/EmmaEJohnston/final_project", align: right}
+    orientation: columns
+    vertical_layout: fill
+---
+
+```{r, include = FALSE}
+library(flexdashboard)
+library(plotly)
+library(tidyverse)
+library(httr)
+```
+
+```{r, include = FALSE}
+pigeon_311_api_df = 
+  GET("https://data.cityofnewyork.us/resource/iea7-sinw.csv",
+      query = list(
+        `$select` = "created_date,complaint_type,descriptor,borough",
+        `$limit` = 10000)
+      ) |> 
+  content("parsed") |> 
+  mutate(
+    created_date = ymd_hms(created_date),
+    created_year = year(created_date),
+    borough = factor(str_to_title(borough))
+    ) |> 
+  rename(complaint_descriptor = descriptor) |> 
+  relocate(created_date, created_year, borough)
+```
+
+Column {data-width=500}
+-----------------------------------------------------------------------
+
+### Yearly trends in the number of complaints (ADD COUNTS and top ALIGN)
+
+```{r}
+pigeon_311_api_df |> 
+  count(created_year, name = "n_reports") |> 
+  ggplot(aes(x = created_year, y = n_reports)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = seq(2020, as.numeric(format(Sys.Date(), "%Y")), 1)) +
+  scale_y_continuous(
+    breaks = seq(0, 2000, 400),
+    limits = c(0, 2000)
+    ) +
+  labs(
+    title = "311 Pigeon-Related Complaints per Year",
+    x = "Year",
+    y = "Number of Pigeon-Related Complaints"
+    ) +
+  theme_minimal() + 
+  theme(panel.grid.minor = element_blank())
+```
+
+Column {data-width=500}
+-----------------------------------------------------------------------
+
+### Type and details of ten most recent complaints 
+
+```{r}
+pigeon_311_api_df |> 
+  mutate(created_date = created_date) |> 
+  select(-created_year) |> 
+  slice_max(order_by = created_date, n = 10) |> 
+  knitr::kable(
+    col.names = c("Complaint Date", "Borough", "Complaint Type", "Complaint Description"),
+    align = "llll"
+    )
+```
+
