@@ -17,6 +17,7 @@ library(sf)
 library(tigris)
 library(patchwork)
 library(scales)
+library(spdep)
 ```
 
 #### Set global plotting options:
@@ -547,6 +548,46 @@ pigeon_311_df %>%
 ```
 
 #### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
+```{r}
+# Load neighborhood bounds:
+nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojson?accessType=DOWNLOAD") |>
+  st_transform(2263) |>
+  select(nta2020, ntaname)
+
+# Create a new df based on the boundaries of the neighborhoods.
+pigeon_sf2 <- pigeon_311_df |>
+  st_as_sf() |>                    
+  filter(!st_is_empty(geometry)) |>
+  st_transform(2263) |>            
+  mutate(
+    days_open  = as.numeric(length_open, units = "days"),
+    still_open = is.na(days_open)
+  )
+
+pigeon_nta <- st_join(pigeon_sf, nta)
+
+# Create mean and median openness record cols:
+nta_stats <- pigeon_nta |>
+  st_drop_geometry() |>
+  group_by(nta2020) |>
+  summarise(n        = n(),
+            pct_open = mean(still_open),
+            med_days = median(days_open, na.rm = TRUE))
+
+# Join data and emove neighborhoods with fewer than 5 observations:
+nta_map <- nta |>
+  inner_join(nta_stats, by = "nta2020") |>
+  filter(n >= 5)
+
+# Calculate neighbors from shared boundaries
+nb_nta <- poly2nb(nta_map, queen = TRUE)
+lw_nta <- nb2listw(nb_nta, style = "W", zero.policy = TRUE)
+
+# Moran's I
+moran.test(nta_map$pct_open, lw_nta, zero.policy = TRUE)
+moran.test(nta_map$med_days, lw_nta, zero.policy = TRUE, na.action = na.exclude)
+```
+
 
 
 [Add description of exhibits?]
