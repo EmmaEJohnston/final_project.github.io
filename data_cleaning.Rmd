@@ -1,8 +1,12 @@
 ---
 title: "Data Cleaning"
-date: "November 29, 2026"
-output: github_document
+output: 
+  html_document:
+    toc: true
+    toc_float: true
 ---
+
+To go home, click [here](index.html)
 
 #### Load packages:
 ```{r, warning = FALSE, message = FALSE}

@@ -8,6 +8,8 @@ output:
     vertical_layout: fill
 ---
 
+To go home, click [here](index.html)
+
 ```{r, include = FALSE}
 library(flexdashboard)
 library(plotly)
