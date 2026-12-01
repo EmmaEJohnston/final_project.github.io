@@ -425,10 +425,10 @@ income_by_sightings =
 
 
 income_by_complaints + income_by_sightings
-## Warning: Removed 123 rows containing missing values or values outside the scale range
-## (`geom_point()`).
-## Removed 123 rows containing missing values or values outside the scale range
-## (`geom_point()`).
+## Warning: Removed 123 rows containing missing values or values outside the
+## scale range (`geom_point()`).
+## Removed 123 rows containing missing values or values outside the
+## scale range (`geom_point()`).
 ```
 
 <img src="data_cleaning_files/figure-gfm/unnamed-chunk-12-1.png" alt="" width="90%" />

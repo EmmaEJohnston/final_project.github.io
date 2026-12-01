@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>proposal</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/bootstrap.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html"></a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data_cleaning.html">Data Cleaning</a>
+</li>
+<li>
+  <a href="final_report.html">Final Report</a>
+</li>
+<li>
+  <a href="complaint_dashboard.html">Complaint Dashboard</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://www.youtube.com">
+    <span class="fa fa-youtube fa-lg"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="https://github.com/EmmaEJohnston/final_project">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+
+</div>
+
+
+<div id="final-project-proposal" class="section level1">
+<h1>Final Project Proposal</h1>
+<p>Emma, Giuliana, Max, Jonathan; 2026-11-12</p>
+<div id="the-group-members-names-and-unis" class="section level4">
+<h4>The group members (names and UNIs)</h4>
+<p>Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman
+(mjh2289), Emma Johnston (eej2124)</p>
+</div>
+<div id="the-tentative-project-title" class="section level4">
+<h4>The tentative project title</h4>
+<p>311, What’s Your Emergency? Pigeons.</p>
+</div>
+<div id="the-motivation-for-this-project" class="section level4">
+<h4>The motivation for this project</h4>
+<p>As an avid NYC birder, I look through my binoculars each weekend. And
+what do I see? Pigeons. From a distance, these birds are, at most, a
+minor nuisance (as they scare away other birds). However, to many
+people, they are enough of a bother to submit pigeon-related complaints
+via 311. We were curious to investigate the issues these pigeons cause
+in the lives of New Yorkers.</p>
+</div>
+<div id="the-intended-final-products" class="section level4">
+<h4>The intended final products</h4>
+<p>We want to describe and analyze pigeon-related complaints in NYC
+using publicly available data from 311 Complaint Data which feature the
+word “pigeon.” Our project will include static visualizations which
+characterize complaints by time, location, income level, and building
+type. Furthermore, we will identify the species of pigeons which are
+present in NYC using eBird. We also plan to create a dashboard which
+utilizes the API available via the 311 data source to provide real-time,
+pigeon-related complaint monitoring. Finally, we will explore factors
+which may be associated with pigeon-related complaints and 311’s
+response time, including time, building type, location/borough, and
+socioeconomic factors, such as income.</p>
+</div>
+<div id="the-anticipated-data-sources" class="section level4">
+<h4>The anticipated data sources</h4>
+<p>311 Pigeon Complaint Data. NYC Open Data. <a
+href="https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data"
+class="uri">https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data</a></p>
+<p>EOD – eBird Observation Dataset. Cornell Lab of Ornithology. <a
+href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e"
+class="uri">https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e</a></p>
+<p>Income Data Tables. United States Census Bureau. <a
+href="https://www.census.gov/topics/income-poverty/income/data/tables.html"
+class="uri">https://www.census.gov/topics/income-poverty/income/data/tables.html</a></p>
+</div>
+<div id="the-planned-analyses-visualizations-coding-challenges"
+class="section level4">
+<h4>The planned analyses / visualizations / coding challenges</h4>
+<div id="planned-analyses" class="section level5">
+<h5>Planned analyses:</h5>
+<ol style="list-style-type: decimal">
+<li>Temporal trend of complaints</li>
+</ol>
+<ul>
+<li>16 years of data - have the amount of complaints changed?</li>
+<li>Yearly and seasonal trends in the level of complaints</li>
+</ul>
+<ol start="2" style="list-style-type: decimal">
+<li>Geographical distribution of complaints</li>
+</ol>
+<ul>
+<li>By borough and neighborhood (incorporate income)</li>
+<li>Temporal trends of pigeon complaints by borough</li>
+</ul>
+<ol start="3" style="list-style-type: decimal">
+<li>Type and details of complaints</li>
+</ol>
+<ul>
+<li>Problem: Unsanitary pigeon condition versus trapping pigeon</li>
+<li>Problem detail: Pigeon waste versus pigeon odor</li>
+</ul>
+<ol start="4" style="list-style-type: decimal">
+<li>Pigeon complaint by building type</li>
+</ol>
+<ul>
+<li>Residential building versus commercial building versus school versus
+street area, etc.</li>
+</ul>
+<ol start="5" style="list-style-type: decimal">
+<li><p>Brief scientific overview of pigeon species in NYC</p></li>
+<li><p>Are there correlations between where pigeon sightings are
+reported on eBird and where people file pigeon complaints?</p></li>
+<li><p>Use the API and have a dashboard of complaint monitoring</p></li>
+<li><p>How long it takes for a 311 Pigeon call to get resolved</p></li>
+</ol>
+<ul>
+<li>Overall and by geography (incorporate income)</li>
+</ul>
+</div>
+<div id="visualizations" class="section level5">
+<h5>Visualizations:</h5>
+<ul>
+<li>Tables and bar charts for counts (especially location type and
+neighborhood)</li>
+<li>Line charts showing temporal trends</li>
+<li>Histogram for days to resolve a complaint, potentially faceted or
+stratified by geography or income level</li>
+<li>Maps of pigeon sightings and complaints</li>
+</ul>
+</div>
+<div id="potential-coding-challenges" class="section level5">
+<h5>Potential coding challenges:</h5>
+<ul>
+<li>Amount of pigeon data available (we have 16 years of data, but
+realistically how many people are submitting pigeon complaints and how
+representative are those people?)</li>
+<li>Understanding how data are categorized (e.g., pigeon waste versus
+pigeon odor or 3+ family apartment building versus 3+ family mixed use
+building)?</li>
+<li>Co-locating pigeon species data to NYC using longitude and
+latitude</li>
+<li>Working with dates and timestamps for when complaints were opened
+and closed</li>
+<li>Some complaints have not been closed and have missing data</li>
+</ul>
+</div>
+</div>
+<div id="the-planned-timeline" class="section level4">
+<h4>The planned timeline</h4>
+<ul>
+<li>11/17 Meet to plan data cleaning (Room 657)</li>
+<li>11/22 Tidy the data</li>
+<li>12/2 Meet and figure out analysis</li>
+<li>12/6 Do the analysis, write the report, make visualizations</li>
+<li>12/10 Report, website, and screencast</li>
+<li>12/12 Submit everything</li>
+</ul>
+</div>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
