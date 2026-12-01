@@ -1,101 +1,93 @@
 Data Cleaning
 ================
-Everyone
-2026-11-17
+November 29, 2026
 
-## Load packages:
+#### Load packages:
 
 ``` r
 library(tidyverse)
-```
-
-    ## Warning: package 'purrr' was built under R version 4.5.2
-
-    ## Warning: package 'dplyr' was built under R version 4.5.2
-
-    ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ## ✔ dplyr     1.2.1     ✔ readr     2.1.5
-    ## ✔ forcats   1.0.1     ✔ stringr   1.5.1
-    ## ✔ ggplot2   4.0.0     ✔ tibble    3.3.0
-    ## ✔ lubridate 1.9.4     ✔ tidyr     1.3.1
-    ## ✔ purrr     1.2.2     
-    ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-    ## ✖ dplyr::filter() masks stats::filter()
-    ## ✖ dplyr::lag()    masks stats::lag()
-    ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-``` r
 library(tidycensus)
-```
-
-    ## Warning: package 'tidycensus' was built under R version 4.5.2
-
-``` r
 library(lubridate)
 library(sf)
-```
-
-    ## Warning: package 'sf' was built under R version 4.5.2
-
-    ## Linking to GEOS 3.14.1, GDAL 3.8.5, PROJ 9.5.1; sf_use_s2() is TRUE
-
-``` r
 library(tigris)
-```
-
-    ## To enable caching of data, set `options(tigris_use_cache = TRUE)`
-    ## in your R script or .Rprofile.
-
-``` r
 library(patchwork)
 library(scales)
 ```
 
-    ## 
-    ## Attaching package: 'scales'
-    ## 
-    ## The following object is masked from 'package:purrr':
-    ## 
-    ##     discard
-    ## 
-    ## The following object is masked from 'package:readr':
-    ## 
-    ##     col_factor
+#### Set global plotting options:
 
-## Load and process 311 data:
+``` r
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "90%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+```
+
+## Data import and processing:
+
+#### Load and process 311 data:
 
 ``` r
 pigeon_311_df = read_csv("data/contains_'Pigeon'_20261117.csv") |> 
   janitor::clean_names() |> 
-  select(unique_key, created_date, closed_date, problem_formerly_complaint_type, 
-problem_detail_formerly_descriptor, location_type, incident_zip, latitude, longitude, borough, status,  
-resolution_description, resolution_action_updated_date, location) |> 
+  select(
+    unique_key, created_date, closed_date, problem_formerly_complaint_type, 
+    problem_detail_formerly_descriptor, location_type, incident_zip, latitude, longitude, 
+    borough, status, resolution_description, resolution_action_updated_date, location
+    ) |> 
   mutate(
     created_date = ymd_hms(created_date),
+    created_year = year(created_date),
+    created_month = month(created_date, label = TRUE, abbr = TRUE),
     closed_date = ymd_hms(closed_date),
     complaint_type = factor(problem_formerly_complaint_type),
     complaint_descriptor = factor(problem_detail_formerly_descriptor),
+    location_type = replace_when(
+      location_type, 
+      location_type == "1-2 FamilyDwelling" ~ "1-2 Family Dwelling"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "3+ Family Mixed" ~ "3+ Family Mixed Use Building"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "3+ Family Apart" ~ "3+ Family Apartment Building"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "Street Area" ~ "Other"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "School" ~ "Other"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "Residential Building" ~ "Other"
+      ),
+    location_type = replace_when(
+      location_type, 
+      location_type == "3+ Family" ~ "Other"
+      ),
     location_type = factor(location_type),
     incident_zip = factor(incident_zip),
-    borough = factor(borough),
+    borough = factor(str_to_title(borough)),
     length_open = difftime(closed_date, created_date, units = "days")
-  ) |> 
+    ) |> 
   select(-contains("problem")) |> 
-  relocate(unique_key, created_date, closed_date, length_open, status, location, latitude, longitude, incident_zip, borough, location_type, complaint_type, complaint_descriptor, resolution_description, resolution_action_updated_date) 
+  relocate(
+    unique_key, created_date, created_year, created_month, closed_date, length_open, status, location, 
+    latitude, longitude, incident_zip, borough, location_type, complaint_type, complaint_descriptor, 
+    resolution_description, resolution_action_updated_date
+    ) 
 ```
 
-    ## Rows: 8644 Columns: 30
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (23): Created Date, Closed Date, Agency, Agency Name, Problem (formerly ...
-    ## dbl  (4): Unique Key, Incident Zip, Latitude, Longitude
-    ## num  (2): X Coordinate (State Plane), Y Coordinate (State Plane)
-    ## lgl  (1): Due Date
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-## Import income data:
+#### Import income data:
 
 ``` r
 ## Intialize API key if necessary. Otherwise, keep line commented out:
@@ -105,7 +97,7 @@ resolution_description, resolution_action_updated_date, location) |>
 income_df =
   get_acs(
     geography = "tract",
-    variable     = "B19013_001",
+    variable  = "B19013_001",
     state     = "NY",
     county    = c("Bronx", "Kings", "New York", "Queens", "Richmond"),
     year      = 2024,        
@@ -117,13 +109,7 @@ income_df =
   select(geoid, geometry, estimate, moe)
 ```
 
-    ## Getting data from the 2020-2024 5-year ACS
-
-    ## Downloading feature geometry from the Census website.  To cache shapefiles for use in future sessions, set `options(tigris_use_cache = TRUE)`.
-
-    ##   |                                                                              |                                                                      |   0%  |                                                                              |=                                                                     |   1%  |                                                                              |=                                                                     |   2%  |                                                                              |==                                                                    |   3%  |                                                                              |===                                                                   |   4%  |                                                                              |===                                                                   |   5%  |                                                                              |====                                                                  |   5%  |                                                                              |====                                                                  |   6%  |                                                                              |=====                                                                 |   7%  |                                                                              |=====                                                                 |   8%  |                                                                              |======                                                                |   9%  |                                                                              |=======                                                               |  10%  |                                                                              |========                                                              |  11%  |                                                                              |=========                                                             |  12%  |                                                                              |=========                                                             |  13%  |                                                                              |==========                                                            |  14%  |                                                                              |==========                                                            |  15%  |                                                                              |===========                                                           |  16%  |                                                                              |============                                                          |  17%  |                                                                              |=============                                                         |  18%  |                                                                              |=============                                                         |  19%  |                                                                              |==============                                                        |  20%  |                                                                              |===============                                                       |  21%  |                                                                              |================                                                      |  22%  |                                                                              |================                                                      |  23%  |                                                                              |=================                                                     |  24%  |                                                                              |=================                                                     |  25%  |                                                                              |==================                                                    |  26%  |                                                                              |===================                                                   |  27%  |                                                                              |====================                                                  |  28%  |                                                                              |====================                                                  |  29%  |                                                                              |=====================                                                 |  30%  |                                                                              |======================                                                |  31%  |                                                                              |======================                                                |  32%  |                                                                              |=======================                                               |  33%  |                                                                              |========================                                              |  34%  |                                                                              |=========================                                             |  35%  |                                                                              |=========================                                             |  36%  |                                                                              |==========================                                            |  37%  |                                                                              |==========================                                            |  38%  |                                                                              |===========================                                           |  38%  |                                                                              |============================                                          |  39%  |                                                                              |============================                                          |  40%  |                                                                              |=============================                                         |  41%  |                                                                              |=============================                                         |  42%  |                                                                              |==============================                                        |  43%  |                                                                              |===============================                                       |  44%  |                                                                              |================================                                      |  45%  |                                                                              |================================                                      |  46%  |                                                                              |=================================                                     |  47%  |                                                                              |=================================                                     |  48%  |                                                                              |==================================                                    |  49%  |                                                                              |===================================                                   |  50%  |                                                                              |====================================                                  |  51%  |                                                                              |====================================                                  |  52%  |                                                                              |=====================================                                 |  53%  |                                                                              |======================================                                |  54%  |                                                                              |======================================                                |  55%  |                                                                              |=======================================                               |  56%  |                                                                              |========================================                              |  57%  |                                                                              |=========================================                             |  58%  |                                                                              |=========================================                             |  59%  |                                                                              |==========================================                            |  60%  |                                                                              |==========================================                            |  61%  |                                                                              |===========================================                           |  61%  |                                                                              |============================================                          |  62%  |                                                                              |============================================                          |  63%  |                                                                              |=============================================                         |  64%  |                                                                              |=============================================                         |  65%  |                                                                              |==============================================                        |  66%  |                                                                              |===============================================                       |  67%  |                                                                              |================================================                      |  68%  |                                                                              |================================================                      |  69%  |                                                                              |=================================================                     |  70%  |                                                                              |=================================================                     |  71%  |                                                                              |==================================================                    |  71%  |                                                                              |===================================================                   |  72%  |                                                                              |===================================================                   |  73%  |                                                                              |====================================================                  |  74%  |                                                                              |====================================================                  |  75%  |                                                                              |=====================================================                 |  76%  |                                                                              |======================================================                |  77%  |                                                                              |=======================================================               |  78%  |                                                                              |=======================================================               |  79%  |                                                                              |========================================================              |  80%  |                                                                              |=========================================================             |  81%  |                                                                              |=========================================================             |  82%  |                                                                              |==========================================================            |  83%  |                                                                              |===========================================================           |  84%  |                                                                              |============================================================          |  85%  |                                                                              |============================================================          |  86%  |                                                                              |=============================================================         |  87%  |                                                                              |=============================================================         |  88%  |                                                                              |==============================================================        |  88%  |                                                                              |===============================================================       |  89%  |                                                                              |===============================================================       |  90%  |                                                                              |================================================================      |  91%  |                                                                              |================================================================      |  92%  |                                                                              |=================================================================     |  93%  |                                                                              |==================================================================    |  94%  |                                                                              |===================================================================   |  95%  |                                                                              |===================================================================   |  96%  |                                                                              |====================================================================  |  97%  |                                                                              |===================================================================== |  98%  |                                                                              |===================================================================== |  99%  |                                                                              |======================================================================| 100%
-
-## Merge income data with the 311 data:
+#### Merge income data with the 311 data:
 
 ``` r
 ## Make a list of sf data:
@@ -142,129 +128,125 @@ pigeon_311_df = pigeon_311_df |>
   rename(median_inc_est = estimate, median_inc_moe = moe)
 ```
 
-## Add E-Bird Data:
+#### Add E-Bird data:
 
 ``` r
 ## Load and process ebird data:
 pigeon_ebird_df = read_csv("data/ebird.csv.zip") |> 
-  select(gbifID, occurrenceID, recordedBy, eventDate, individualCount, 
-         locality, occurrenceStatus, decimalLatitude, decimalLongitude) |> 
+  select(
+    gbifID, occurrenceID, recordedBy, eventDate, individualCount, 
+    locality, occurrenceStatus, decimalLatitude, decimalLongitude
+    ) |> 
   janitor::clean_names() |> 
   rename(latitude = decimal_latitude, longitude = decimal_longitude) |> 
   mutate(event_date = mdy(event_date)) |> 
   st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
-```
 
-    ## Multiple files in zip: reading 'ebird.csv'
-    ## Rows: 387975 Columns: 50
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr  (27): datasetKey, occurrenceID, kingdom, phylum, class, order, family, ...
-    ## dbl   (7): gbifID, individualCount, decimalLatitude, decimalLongitude, day, ...
-    ## lgl  (15): infraspecificEpithet, verbatimScientificNameAuthorship, coordinat...
-    ## dttm  (1): lastInterpreted
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
 ## Load nyc boundary:
 nyc <- counties(state = "NY", cb = TRUE) |>
   filter(COUNTYFP %in% c("005", "047", "061", "081", "085")) |>
   st_transform(st_crs(pigeon_ebird_df)) |>
   select(county = NAME)
-```
 
-    ## Retrieving data for the year 2024
-
-    ##   |                                                                              |                                                                      |   0%  |                                                                              |                                                                      |   1%  |                                                                              |=                                                                     |   1%  |                                                                              |=                                                                     |   2%  |                                                                              |==                                                                    |   2%  |                                                                              |==                                                                    |   3%  |                                                                              |==                                                                    |   4%  |                                                                              |===                                                                   |   4%  |                                                                              |===                                                                   |   5%  |                                                                              |====                                                                  |   5%  |                                                                              |====                                                                  |   6%  |                                                                              |=====                                                                 |   7%  |                                                                              |=====                                                                 |   8%  |                                                                              |======                                                                |   8%  |                                                                              |======                                                                |   9%  |                                                                              |=======                                                               |   9%  |                                                                              |=======                                                               |  10%  |                                                                              |=======                                                               |  11%  |                                                                              |========                                                              |  11%  |                                                                              |========                                                              |  12%  |                                                                              |=========                                                             |  12%  |                                                                              |=========                                                             |  13%  |                                                                              |=========                                                             |  14%  |                                                                              |==========                                                            |  14%  |                                                                              |==========                                                            |  15%  |                                                                              |===========                                                           |  15%  |                                                                              |===========                                                           |  16%  |                                                                              |============                                                          |  16%  |                                                                              |============                                                          |  17%  |                                                                              |============                                                          |  18%  |                                                                              |=============                                                         |  18%  |                                                                              |=============                                                         |  19%  |                                                                              |==============                                                        |  19%  |                                                                              |==============                                                        |  20%  |                                                                              |==============                                                        |  21%  |                                                                              |===============                                                       |  21%  |                                                                              |===============                                                       |  22%  |                                                                              |================                                                      |  22%  |                                                                              |================                                                      |  23%  |                                                                              |================                                                      |  24%  |                                                                              |=================                                                     |  24%  |                                                                              |=================                                                     |  25%  |                                                                              |==================                                                    |  25%  |                                                                              |==================                                                    |  26%  |                                                                              |===================                                                   |  27%  |                                                                              |===================                                                   |  28%  |                                                                              |====================                                                  |  28%  |                                                                              |====================                                                  |  29%  |                                                                              |=====================                                                 |  29%  |                                                                              |=====================                                                 |  30%  |                                                                              |=====================                                                 |  31%  |                                                                              |======================                                                |  31%  |                                                                              |======================                                                |  32%  |                                                                              |=======================                                               |  32%  |                                                                              |=======================                                               |  33%  |                                                                              |========================                                              |  34%  |                                                                              |========================                                              |  35%  |                                                                              |=========================                                             |  35%  |                                                                              |=========================                                             |  36%  |                                                                              |==========================                                            |  37%  |                                                                              |==========================                                            |  38%  |                                                                              |===========================                                           |  38%  |                                                                              |===========================                                           |  39%  |                                                                              |============================                                          |  39%  |                                                                              |============================                                          |  40%  |                                                                              |============================                                          |  41%  |                                                                              |=============================                                         |  41%  |                                                                              |=============================                                         |  42%  |                                                                              |==============================                                        |  42%  |                                                                              |==============================                                        |  43%  |                                                                              |===============================                                       |  44%  |                                                                              |===============================                                       |  45%  |                                                                              |================================                                      |  45%  |                                                                              |================================                                      |  46%  |                                                                              |=================================                                     |  47%  |                                                                              |=================================                                     |  48%  |                                                                              |==================================                                    |  48%  |                                                                              |==================================                                    |  49%  |                                                                              |===================================                                   |  49%  |                                                                              |===================================                                   |  50%  |                                                                              |===================================                                   |  51%  |                                                                              |====================================                                  |  51%  |                                                                              |====================================                                  |  52%  |                                                                              |=====================================                                 |  52%  |                                                                              |=====================================                                 |  53%  |                                                                              |=====================================                                 |  54%  |                                                                              |======================================                                |  54%  |                                                                              |======================================                                |  55%  |                                                                              |=======================================                               |  55%  |                                                                              |=======================================                               |  56%  |                                                                              |========================================                              |  57%  |                                                                              |========================================                              |  58%  |                                                                              |=========================================                             |  58%  |                                                                              |=========================================                             |  59%  |                                                                              |==========================================                            |  59%  |                                                                              |==========================================                            |  60%  |                                                                              |==========================================                            |  61%  |                                                                              |===========================================                           |  61%  |                                                                              |===========================================                           |  62%  |                                                                              |============================================                          |  62%  |                                                                              |============================================                          |  63%  |                                                                              |=============================================                         |  64%  |                                                                              |=============================================                         |  65%  |                                                                              |==============================================                        |  65%  |                                                                              |==============================================                        |  66%  |                                                                              |===============================================                       |  67%  |                                                                              |===============================================                       |  68%  |                                                                              |================================================                      |  68%  |                                                                              |================================================                      |  69%  |                                                                              |=================================================                     |  69%  |                                                                              |=================================================                     |  70%  |                                                                              |=================================================                     |  71%  |                                                                              |==================================================                    |  71%  |                                                                              |==================================================                    |  72%  |                                                                              |===================================================                   |  72%  |                                                                              |===================================================                   |  73%  |                                                                              |====================================================                  |  74%  |                                                                              |====================================================                  |  75%  |                                                                              |=====================================================                 |  75%  |                                                                              |=====================================================                 |  76%  |                                                                              |======================================================                |  77%  |                                                                              |======================================================                |  78%  |                                                                              |=======================================================               |  78%  |                                                                              |=======================================================               |  79%  |                                                                              |========================================================              |  79%  |                                                                              |========================================================              |  80%  |                                                                              |========================================================              |  81%  |                                                                              |=========================================================             |  81%  |                                                                              |=========================================================             |  82%  |                                                                              |==========================================================            |  82%  |                                                                              |==========================================================            |  83%  |                                                                              |===========================================================           |  84%  |                                                                              |===========================================================           |  85%  |                                                                              |============================================================          |  85%  |                                                                              |============================================================          |  86%  |                                                                              |=============================================================         |  87%  |                                                                              |=============================================================         |  88%  |                                                                              |==============================================================        |  88%  |                                                                              |==============================================================        |  89%  |                                                                              |===============================================================       |  89%  |                                                                              |===============================================================       |  90%  |                                                                              |===============================================================       |  91%  |                                                                              |================================================================      |  91%  |                                                                              |================================================================      |  92%  |                                                                              |=================================================================     |  92%  |                                                                              |=================================================================     |  93%  |                                                                              |==================================================================    |  94%  |                                                                              |==================================================================    |  95%  |                                                                              |===================================================================   |  95%  |                                                                              |===================================================================   |  96%  |                                                                              |====================================================================  |  97%  |                                                                              |====================================================================  |  98%  |                                                                              |===================================================================== |  98%  |                                                                              |===================================================================== |  99%  |                                                                              |======================================================================|  99%  |                                                                              |======================================================================| 100%
-
-``` r
 ## Subset the ebird data by nyc boundaries:
 pigeon_ebird_df <- st_join(pigeon_ebird_df, nyc, left = FALSE) 
 ```
 
-## Data is loaded and cleaned. Use pigeon_ebird_df for e-bird data and pigeon_311_df for 311 data.
+Data are imported and tidied. `pigeon_311_df` is the 311 dataset.
+`pigeon_ebird_df` is the E-Bird dataset.
 
-## Next steps:
+## Analyses:
 
-1.  Create new rmd with final report.
-2.  Use API to load pigeon data.
-3.  Have rmd with dashboard code.
-4.  Visualizations:
-
-- Mapping - GM
-- Temporal Trends
-- Complaint resolution length.
-- Complaint closure randomly dispersed???
-  - Local Moran’s I
-
-##### Planned analyses:
-
-1)  Temporal trend of complaints
-
-- 6 years of data - have the amount of complaints changed?
-
-Yearly trends in the number of complaints
+#### Yearly trends in the number of complaints
 
 ``` r
-complaints_by_year = 
-  pigeon_311_df |> 
-  mutate(
-    year = year(created_date)
-  ) |> 
-  count(year, name = "n_reports")
-
-complaints_by_year |> 
-  ggplot(aes(x = year, y = n_reports)) +
+pigeon_311_df |> 
+  count(created_year, name = "n_reports") |> 
+  ggplot(aes(x = created_year, y = n_reports)) +
   geom_line() +
   geom_point() +
-  scale_x_continuous() +
-  scale_y_continuous() +
+  scale_x_continuous(breaks = seq(2020, 2026, 1)) +
+  scale_y_continuous(
+    breaks = seq(0, 2000, 400),
+    limits = c(0, 2000)
+    ) +
   labs(
-    title = "311 Pigeon Related Complaints per Year",
+    title = "311 Pigeon-Related Complaints per Year",
     x = "Year",
-    y = "Number of Pigeon Related Complaints"
-  ) +
-  theme_minimal()
+    y = "Number of Pigeon-Related Complaints"
+    ) +
+  theme_minimal() + 
+  theme(panel.grid.minor = element_blank())
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-6-1.png)<!-- --> The
-number of pigeon-related 311 complaints steadily increased between 2020
-and 2025. 2026 not over yet –\> looks like it plateued but will most
-likely still be an increase (albeit a smaller one)
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-7-1.png" alt="" width="90%" />
 
-Seasonal trends in the level of complaints, across all years
+The number of pigeon-related 311 complaints steadily increased between
+2020 and 2025. 2026 not over yet –\> looks like it plateued but will
+most likely still be an increase (albeit a smaller one)
+
+#### Yearly trends in the number of complaints by borough
 
 ``` r
-seasonal_complaints = 
-  pigeon_311_df |> 
-  mutate(
-    month = month(created_date, label = TRUE, abbr = TRUE)
-  ) |> 
-  count(month, name = "n_reports")
-
-seasonal_complaints |> 
-  ggplot(aes(x = month, y = n_reports, group = 1)) +
+pigeon_311_df |> 
+  group_by(borough, created_year) |> 
+  summarize(n_reports = n()) |> 
+  ggplot(aes(x = created_year, y = n_reports, color = borough, shape = borough)) +
   geom_line() +
   geom_point() +
-  scale_y_continuous() +
+  scale_x_continuous(breaks = seq(2020, 2026, 1)) +
+  scale_y_continuous(
+    breaks = seq(0, 1000, 200),
+    limits = c(0, 1000)
+    ) +
   labs(
-    title = "311 Pigeon Related Complaints per Month Across Years",
+    title = "311 Pigeon-Related Complaints per Year by Boroughs",
+    x = "Year",
+    y = "Number of Pigeon-Related Complaints"
+    ) +
+  theme_minimal() + 
+  theme(
+    panel.grid.minor = element_blank(),
+    legend.title = element_blank(),
+    legend.position = "top"
+    )
+```
+
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-8-1.png" alt="" width="90%" />
+
+Yearly trends in number of pigeon-related 311 complaints differed across
+boroughs. The number of complaints between 2020 and 2026 in the Bronx
+and Staten Island was stable. The number of complains in Brooklyn,
+Manhattan, and Queens increased between 2020 and 2026, with the increase
+being much greater in Manhattan. The divergence in trend between
+Manhattan and Brooklyn or Queens began in 2024.
+
+#### Seasonal trends in the level of complaints across years
+
+``` r
+pigeon_311_df |> 
+  count(created_month, name = "n_reports") |> 
+  ggplot(aes(x = created_month, y = n_reports, group = 1)) +
+  geom_line() +
+  geom_point() +
+  scale_y_continuous(
+    breaks = seq(0, 1000, 200),
+    limits = c(0, 1000)
+    ) +
+  labs(
+    title = "311 Pigeon-Related Complaints per Month Across Years",
     x = "Month",
-    y = "Number of Pigeon Related Complaints"
-  ) +
+    y = "Number of Pigeon-Related Complaints"
+    ) +
   theme_minimal()
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-7-1.png)<!-- --> Each
-year, the number of 311 pigeon related complaints peaks in late summer
-before reaching a low point in December.
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-9-1.png" alt="" width="90%" />
 
-2)  Geographical distribution of complaints
+Across years, the number of 311 pigeon-related complaints peaks during
+summer in July before reaching a low point during winter in December.
 
-Spatial visualization of complaints, ebird sightings, and median
-household income
+#### Spatial visualization of complaints, E-Bird sightings, and median household income
 
 ``` r
 land_boundary_sf =
@@ -272,48 +254,32 @@ land_boundary_sf =
   st_as_sf( wkt = "the_geom", crs = 4326) |> 
   st_make_valid() |> 
   st_union()
-```
 
-    ## Rows: 178 Columns: 5
-    ## ── Column specification ────────────────────────────────────────────────────────
-    ## Delimiter: ","
-    ## chr (3): label, ZCTA, the_geom
-    ## dbl (1): MODZCTA
-    ## num (1): pop_est
-    ## 
-    ## ℹ Use `spec()` to retrieve the full column specification for this data.
-    ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-
-``` r
-income_df= 
+income_df = 
   st_intersection(income_df, land_boundary_sf)
-```
 
-    ## Warning: attribute variables are assumed to be spatially constant throughout
-    ## all geometries
-
-``` r
 #income
 ggplot() +
   geom_sf(
     data = income_df,
     aes(fill = estimate),
     color = NA
-  ) +
+    ) +
  scale_fill_gradientn(
     name = "($)",
     colors = scales:: brewer_pal(palette = "YlGnBu")(9),
-    trans = "sqrt",     
-  ) +
+    trans = "sqrt"     
+    ) +
   theme_void() +
     labs(
     title = "Median Annual Household Income by Census Tract, 2024",
     caption = "*grey areas represent census tracts for which median household \nincome is not estimated by the ACS due to a small populations")
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-8-1.png)<!-- -->
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-10-1.png" alt="" width="90%" />
 
 ``` r
+  
 #Complaint locations
 ggplot()+
     geom_sf(
@@ -330,9 +296,10 @@ ggplot()+
     title = "Locations of 311 Pigeon Related Complaints, 2020-2026")
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-8-2.png)<!-- -->
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-10-2.png" alt="" width="90%" />
 
 ``` r
+
 #ebird sighting locations
 ggplot()+
     geom_sf(
@@ -349,10 +316,13 @@ ggplot()+
     title = "Locations of Pigeon eBird Sightings, 2020-2025")
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-8-3.png)<!-- -->
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-10-3.png" alt="" width="90%" />
 
-Spatial visualization of number of pigeon complaints and ebird sightings
-per census tract \*\*unsure if this step should go in the data cleaning
+\[Add description of exhibits?\]
+
+#### Spatial visualization of number of pigeon complaints and ebird sightings per census tract
+
+\*\*unsure if this step should go in the data cleaning
 
 ``` r
 pigeon_counts_census_tract =
@@ -360,15 +330,12 @@ pigeon_counts_census_tract =
   mutate(
     n_complaints = lengths(st_intersects(income_df, pigeon_311_sf)), 
     n_sightings = lengths(st_intersects(income_df, pigeon_ebird_df))
-  ) |> 
+    ) |> 
   relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
   st_intersection(land_boundary_sf)
-```
+## Warning: attribute variables are assumed to be spatially constant throughout
+## all geometries
 
-    ## Warning: attribute variables are assumed to be spatially constant throughout
-    ## all geometries
-
-``` r
 #complaints
 complaints_census_tract_map=
 ggplot() +
@@ -417,10 +384,11 @@ ggplot() +
 complaints_census_tract_map+sightings_census_tract_map 
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-11-1.png" alt="" width="90%" />
 
-Scatterplots to visualize correlation between pigeon complaints, pigeon
-sightings, and income
+\[Add description of exhibits?\]
+
+#### Scatterplots to visualize correlation between pigeon complaints, pigeon sightings, and income
 
 ``` r
 income_by_complaints =
@@ -457,26 +425,24 @@ income_by_sightings =
 
 
 income_by_complaints + income_by_sightings
+## Warning: Removed 123 rows containing missing values or values outside the scale range
+## (`geom_point()`).
+## Removed 123 rows containing missing values or values outside the scale range
+## (`geom_point()`).
 ```
 
-    ## Warning: Removed 123 rows containing missing values or values outside the scale range
-    ## (`geom_point()`).
-    ## Removed 123 rows containing missing values or values outside the scale range
-    ## (`geom_point()`).
-
-![](data_cleaning_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-12-1.png" alt="" width="90%" />
 
 ``` r
+
 #can also create density plots for this 
 ```
 
-- By borough and neighborhood (incorporate income)
-- Temporal trends of pigeon complaints by borough
+\[Add description of exhibits?\]
 
-3)  Type and details of complaints
+- Additional analyses by borough and neighborhood (incorporate income)?
 
-- Problem: Unsanitary pigeon condition versus trapping pigeon
-- Problem detail: Pigeon waste versus pigeon odor
+#### Type and details of complaints
 
 ``` r
 complaint_type_plot = 
@@ -485,9 +451,9 @@ complaint_type_plot =
   ggplot(aes(x = complaint_type, y = n_reports)) +
   geom_col() +
   labs(
-    title = "311 Pigeon Related Complaint Types",
+    title = "311 Pigeon-Related Complaint Types",
     x = "Complaint Type",
-    y = "Number of Pigeon Related Complaints"
+    y = "Number of Pigeon-Related Complaints"
   ) +
   theme_minimal()
 
@@ -498,20 +464,61 @@ complaint_descriptor_plot =
   ggplot(aes(x = complaint_descriptor, y = n_reports)) +
   geom_col() +
   labs(
-    title = "311 Pigeon Related Complaint Descriptors",
+    title = "311 Pigeon-Related Complaint Descriptors",
     x = "Complaint Descriptor",
-    y = "Number of Pigeon Related Complaints"
+    y = "Number of Pigeon-Related Complaints"
   ) +
   theme_minimal()
 
 complaint_type_plot + complaint_descriptor_plot
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-11-1.png)<!-- --> I can
-make all of these plots more attractive once we commit to including
-them!!
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-13-1.png" alt="" width="90%" />
 
-4)  Pigeon complaint by building type
+I can make all of these plots more attractive once we commit to
+including them!!
+
+- See next exhibits. I made tables which may be easier to present,
+  especially because the trapping pigeon result is hard to interpret in
+  the figure.
+
+``` r
+pigeon_311_df |> 
+  count(complaint_type, name = "n_reports") |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    col.names = c("Complaint Type", "Number of Reports"),
+    align = "lll"
+    )
+```
+
+| Complaint Type              | Number of Reports |
+|:----------------------------|:------------------|
+| Unsanitary Pigeon Condition | 8643              |
+| Trapping Pigeon             | 1                 |
+
+``` r
+  
+pigeon_311_df |> 
+  filter(complaint_type == "Unsanitary Pigeon Condition") |> 
+  count(complaint_descriptor, name = "n_reports") |> 
+  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    digits = 2, 
+    col.names = c("Complaint Detail", "Number of Reports", "Proportion of Reports"),
+    align = "lll"
+    )
+```
+
+| Complaint Detail | Number of Reports | Proportion of Reports |
+|:-----------------|:------------------|:----------------------|
+| Pigeon Waste     | 7932              | 0.92                  |
+| Pigeon Odor      | 711               | 0.08                  |
+
+\[Add description of exhibit?\]
+
+#### Number of complaints by building type
 
 - Residential building versus commercial building versus school versus
   street area, etc.
@@ -525,24 +532,128 @@ pigeon_311_df |>
   coord_flip() +
   scale_y_continuous() +
   labs(
-    title = "311 Pigeon Related Complaints by Building Type",
+    title = "311 Pigeon-Related Complaints by Building Type",
     x = "Building Type",
-    y = "Number of Pigeon Related Complaints"
-  ) +
+    y = "Number of Pigeon-Related Complaints"
+    ) +
   theme_minimal()
 ```
 
-![](data_cleaning_files/figure-gfm/unnamed-chunk-12-1.png)<!-- --> Note:
-we should probably combine some of these categories (ie. 1-2
-FamilyDwelling with 1-2 Family Dwelling)
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-15-1.png" alt="" width="90%" />
 
-5)  Brief scientific overview of pigeon species in NYC (EJ)
+Table may be more straightforward here, too:
 
-6)  Are there correlations between where pigeon sightings are reported
-    on eBird and where people file pigeon complaints?
+``` r
+pigeon_311_df |> 
+  count(location_type, name = "n_reports") |> 
+  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    digits = 2, 
+    col.names = c("Building Type", "Number of Reports", "Proportion of Reports"),
+    align = "lll"
+    )
+```
 
-7)  Use the API and have a dashboard of complaint monitoring
+| Building Type                 | Number of Reports | Proportion of Reports |
+|:------------------------------|:------------------|:----------------------|
+| 3+ Family Apartment Building  | 3059              | 0.35                  |
+| Commercial Building           | 2303              | 0.27                  |
+| 1-2 Family Dwelling           | 1930              | 0.22                  |
+| 3+ Family Mixed Use Building  | 1037              | 0.12                  |
+| 1-2 Family Mixed Use Building | 307               | 0.04                  |
+| Other                         | 8                 | 0.00                  |
 
-8)  How long it takes for a 311 Pigeon call to get resolved
+\[Add description of exhibit?\]
 
-- Overall and by geography (incorporate income)
+#### How long it takes for a 311 Pigeon call to get resolved
+
+``` r
+pigeon_311_df %>%
+  summarise(
+    nonmissing = sum(!is.na(length_open)),
+    missing = sum(is.na(length_open))
+    )
+## # A tibble: 1 × 2
+##   nonmissing missing
+##        <int>   <int>
+## 1       8197     447
+
+resolve_statistics <- pigeon_311_df %>%
+  summarise(
+    mean_val = mean(length_open, na.rm = TRUE),
+    median_val = median(length_open, na.rm = TRUE)
+    )
+
+pigeon_311_df |> 
+  mutate(
+    length_open = if_else(
+      length_open > as.difftime(100, units = "days"),
+      as.difftime(100, units = "days"),
+      length_open
+      )
+    ) |> 
+  ggplot(mapping = aes(x = length_open)) +
+  geom_density() + 
+  scale_x_continuous(
+    breaks = seq(0, 100, 10),
+    labels = c("0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100+"),
+    expand = c(0.01, 0.01)
+    ) +
+  labs(
+    title = "Days to Resolution for 311 Pigeon-Related Complaints",
+    x = "Days to Resolution",
+    y = "Density"
+    ) +
+  theme_minimal() + 
+  geom_text(
+    data = resolve_statistics,
+    mapping = aes(
+      x = mean_val, 
+      y = Inf, 
+      label = str_c("Mean: ", round(mean_val, 1), " Days", "\nMedian: ", median_val, " Days")),
+    vjust = 1.5, hjust = -0.1
+  )
+```
+
+<img src="data_cleaning_files/figure-gfm/unnamed-chunk-17-1.png" alt="" width="90%" />
+
+``` r
+
+pigeon_311_df %>%
+  group_by(borough) |> 
+  summarise(
+    mean_val = mean(length_open, na.rm = TRUE),
+    median_val = median(length_open, na.rm = TRUE)
+    ) |> 
+  knitr::kable(
+    digits = 2, 
+    col.names = c("Borough", "Mean", "Median"),
+    align = "lll"
+    )
+```
+
+| Borough       | Mean      | Median |
+|:--------------|:----------|:-------|
+| Bronx         | 3.52 days | 0 days |
+| Brooklyn      | 5.31 days | 0 days |
+| Manhattan     | 2.60 days | 0 days |
+| Queens        | 8.11 days | 0 days |
+| Staten Island | 5.44 days | 0 days |
+
+\[Add description of exhibits?\]
+
+- Additional analysis which incorporates income?
+
+#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon complaints?
+
+tbd
+
+#### Next steps from last meeting:
+
+2.  Use API to load pigeon data.
+3.  Visualizations:
+
+- Mapping - GM
+- Complaint closure randomly dispersed???
+  - Local Moran’s I
