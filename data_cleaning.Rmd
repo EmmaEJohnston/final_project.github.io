@@ -18,6 +18,7 @@ library(tigris)
 library(patchwork)
 library(scales)
 library(spdep)
+library(mapview)
 ```
 
 #### Set global plotting options:
@@ -561,20 +562,27 @@ pigeon_sf2 <- pigeon_311_df |>
   st_transform(2263) |>            
   mutate(
     days_open  = as.numeric(length_open, units = "days"),
-    still_open = is.na(days_open)
+    still_open = is.na(days_open),
+    one_day_open = case_when(
+      days_open >= 1 ~ 1,
+      TRUE ~ 0 
+    )
   )
 
-pigeon_nta <- st_join(pigeon_sf, nta)
+# Join pigeon data with neighborhood data:
+pigeon_nta <- st_join(pigeon_sf2, nta)
 
 # Create mean and median openness record cols:
 nta_stats <- pigeon_nta |>
   st_drop_geometry() |>
   group_by(nta2020) |>
-  summarise(n        = n(),
+  summarise(n = n(),
             pct_open = mean(still_open),
-            med_days = median(days_open, na.rm = TRUE))
+            over_one = mean(one_day_open),
+            med_days = median(days_open, na.rm = TRUE),
+            median_inc_est = median(median_inc_est, na.rm = T))
 
-# Join data and emove neighborhoods with fewer than 5 observations:
+# Re-join the neighborhood level data with spatial data and remove neighborhoods with fewer than 5 observations:
 nta_map <- nta |>
   inner_join(nta_stats, by = "nta2020") |>
   filter(n >= 5)
@@ -585,10 +593,17 @@ lw_nta <- nb2listw(nb_nta, style = "W", zero.policy = TRUE)
 
 # Moran's I
 moran.test(nta_map$pct_open, lw_nta, zero.policy = TRUE)
+moran.test(nta_map$over_one, lw_nta, zero.policy = TRUE)
 moran.test(nta_map$med_days, lw_nta, zero.policy = TRUE, na.action = na.exclude)
+
+# Plot map:
+mapview(nta_map, zcol = "over_one")
 ```
 
+The above results suggest the following:
 
+- Neighborhoods with high rates of calls still open seem to be next to each other. Similarly, neighborhoods with more calls that took over a day to close are clustered together. 
+- The exact reason for this spatial distribution is unclear. We ran a test with income, and didn't find an effect.
 
 [Add description of exhibits?]
 
