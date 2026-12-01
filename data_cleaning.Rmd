@@ -546,6 +546,9 @@ pigeon_311_df %>%
     )
 ```
 
+#### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
+
+
 [Add description of exhibits?]
 
 - Additional analysis which incorporates income? 
