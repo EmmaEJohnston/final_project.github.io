@@ -1,5 +1,5 @@
 ---
-title: "311, What's Your Emergency? Pigeons"
+title: "311, What's Your Emergency? Pigeons."
 author: "Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman (mjh2289), Emma Johnston (eej2124)" 
 output:
   word_document:

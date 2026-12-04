@@ -12,7 +12,7 @@
 <meta name="author" content="Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman (mjh2289), Emma Johnston (eej2124)" />
 
 
-<title>311, What’s Your Emergency? Pigeons</title>
+<title>311, What’s Your Emergency? Pigeons.</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -356,14 +356,13 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">311, What’s Your Emergency? Pigeons</h1>
+<h1 class="title toc-ignore">311, What’s Your Emergency? Pigeons.</h1>
 <h4 class="author">Giuliana Motta (gem2176), Jonathan Morris (jsm2298),
 Max Hyman (mjh2289), Emma Johnston (eej2124)</h4>
 
 </div>
 
 
-<p>To go home, click <a href="index.html">here</a></p>
 <div id="motivation-and-related-work" class="section level2">
 <h2>Motivation and Related Work</h2>
 <p>As an avid NYC birder, I look through my binoculars each weekend. And
@@ -372,36 +371,69 @@ minor nuisance (as they scare away other birds). However, to many
 people, they are enough of a bother to submit pigeon-related complaints
 via 311. We were curious to investigate the issues these pigeons cause
 in the lives of New Yorkers.</p>
+<div id="more-about-new-york-citys-most-famous-bird"
+class="section level3">
+<h3>More about New York City’s most famous bird</h3>
 <p>Almost all the pigeons which call New York City home are of the same
-species: <em>Columba livia</em>. Less formally known as the rock pigeon,
-the… [brief scientific overview of pigeon species in NYC]</p>
+feral subspecies: <em>Columba livia</em> or, less formally, the rock
+dove. While there are wild rock doves, our NYC pigeons are descended
+from released domesticated pigeons. Pigeons are the earliest known bird
+to be domesticated, with some researchers believing that domestication
+practices go back as far as 10,000 years. They were kept as pets and
+used to send messages with the help of their internal “pigeon GPS”,
+which tracks the Earth’s magnetic field to help the pigeon orient
+itself. The feral pigeons on the NYC streets have chosen to remain close
+to human activity despite no longer being kept as pets (usually).</p>
+<p>NYC pigeons range in color from dark gray to beige, and they are
+darker than their wild counterparts, perhaps to blend in to the city’s
+concrete and pavement. Largely social birds, pigeons spend their time
+with familiar friendship groups called kits or flocks. They are
+monogamous, and they mate for life. Lovebirds!</p>
+<p>They mostly eat seeds, grains, or the occasional breadcrumb (although
+people should avoid feeding pigeons as a rule), but they also eat
+insects and worms. They usually live between 2-5 years but have been
+known to live up to 30 in captivity.</p>
+<p>Despite their colorful history, pigeons today are less appreciated
+than they once were. In fact, a number of pigeon-related complaints are
+submitted to 311 each day. We wanted to investigate trends in these
+pigeon-related complaints and correlate them with census data and eBird
+pigeon sightings.</p>
 </div>
-<div id="initial-questions" class="section level2">
-<h2>Initial Questions</h2>
-<ul>
-<li>types of pigeon-related complaints made to 311</li>
-<li>trends in complaint type, amount, location</li>
-<li>correlations with pigeon sightings in eBird</li>
-</ul>
-<p>Once we looked at the data, we became interested in the time it took
-to resolve complaints - areas where pigeon complaints are resolved
-slower or quicker - whether that corresponds with income levels based on
-census data - analyzing whether the resolution time was randomly
-distributed across the boroughs or correlated with neighborhood</p>
+</div>
+<div id="our-questions" class="section level2">
+<h2>Our Questions</h2>
+<p>We began with a number of intial questions:</p>
+<ol style="list-style-type: decimal">
+<li>What are the types of pigeon-related complaints made to 311 by New
+York City residents?</li>
+<li>What are the trends in complaint type, amount, and location?</li>
+<li>Are there correlations between pigeon-related complaints and pigeon
+sightings in eBird?</li>
+</ol>
+<p>Once we familiarized ourselves with the data, we became interested in
+the time it took to resolve complaints:</p>
+<ol style="list-style-type: decimal">
+<li>Are there areas where pigeon complaints are resolved more slowly or
+quickly?</li>
+<li>Do these areas correspond with income levels, based on census
+data?</li>
+<li>Was the resolution time randomly distributed across the boroughs or
+correlated with neighborhood?</li>
+</ol>
 </div>
 <div id="data" class="section level2">
 <h2>Data</h2>
 <p>This analysis incorporated data from three sources:</p>
 <ol style="list-style-type: decimal">
-<li>311 Pigeon Complaint Data. NYC Open Data. <a
+<li><p>311 Pigeon Complaint Data. NYC Open Data. <a
 href="https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data"
-class="uri">https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data</a></li>
-<li>EOD – eBird Observation Dataset. Cornell Lab of Ornithology. <a
+class="uri">https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data</a></p></li>
+<li><p>EOD – eBird Observation Dataset. Cornell Lab of Ornithology. <a
 href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e"
-class="uri">https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e</a></li>
-<li>Income Data Tables. United States Census Bureau. <a
+class="uri">https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e</a></p></li>
+<li><p>Income Data Tables. United States Census Bureau. <a
 href="https://www.census.gov/topics/income-poverty/income/data/tables.html"
-class="uri">https://www.census.gov/topics/income-poverty/income/data/tables.html</a></li>
+class="uri">https://www.census.gov/topics/income-poverty/income/data/tables.html</a></p></li>
 </ol>
 <div id="data-collection-and-cleaning" class="section level3">
 <h3>Data collection and cleaning</h3>
@@ -418,6 +450,12 @@ class="uri">https://www.census.gov/topics/income-poverty/income/data/tables.html
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
+</div>
+<div id="citations" class="section level2">
+<h2>Citations</h2>
+<p><a
+href="https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons"
+class="uri">https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons</a></p>
 </div>
 
 

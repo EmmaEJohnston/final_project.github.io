@@ -1,5 +1,5 @@
 ---
-title: "311, What's Your Emergency? Pigeons"
+title: "311, What's Your Emergency? Pigeons."
 author: "Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman (mjh2289), Emma Johnston (eej2124)"
 output: 
   html_document:
@@ -7,28 +7,42 @@ output:
     toc_float: true
 ---
 
-To go home, click [here](index.html)
-
 ## Motivation and Related Work 
+
 As an avid NYC birder, I look through my binoculars each weekend. And what do I see? Pigeons. From a distance, these birds are, at most, a minor nuisance (as they scare away other birds). However, to many people, they are enough of a bother to submit pigeon-related complaints via 311. We were curious to investigate the issues these pigeons cause in the lives of New Yorkers. 
 
-Almost all the pigeons which call New York City home are of the same species: *Columba livia*. Less formally known as the rock pigeon, the... [brief scientific overview of pigeon species in NYC]
+### More about New York City's most famous bird  
 
-## Initial Questions
-- types of pigeon-related complaints made to 311 
-- trends in complaint type, amount, location 
-- correlations with pigeon sightings in eBird 
+Almost all the pigeons which call New York City home are of the same feral subspecies: *Columba livia* or, less formally, the rock dove. While there are wild rock doves, our NYC pigeons are descended from released domesticated pigeons. Pigeons are the earliest known bird to be domesticated, with some researchers believing that domestication practices go back as far as 10,000 years. They were kept as pets and used to send messages with the help of their internal "pigeon GPS", which tracks the Earth's magnetic field to help the pigeon orient itself. The feral pigeons on the NYC streets have chosen to remain close to human activity despite no longer being kept as pets (usually). 
 
-Once we looked at the data, we became interested in the time it took to resolve complaints 
-- areas where pigeon complaints are resolved slower or quicker 
-- whether that corresponds with income levels based on census data 
-- analyzing whether the resolution time was randomly distributed across the boroughs or correlated with neighborhood
+NYC pigeons range in color from dark gray to beige, and they are darker than their wild counterparts, perhaps to blend in to the city's concrete and pavement. Largely social birds, pigeons spend their time with familiar friendship groups called kits or flocks. They are monogamous, and they mate for life. Lovebirds! 
+
+They mostly eat seeds, grains, or the occasional breadcrumb (although people should avoid feeding pigeons as a rule), but they also eat insects and worms. They usually live between 2-5 years but have been known to live up to 30 in captivity. 
+
+Despite their colorful history, pigeons today are less appreciated than they once were. In fact, a number of pigeon-related complaints are submitted to 311 each day. We wanted to investigate trends in these pigeon-related complaints and correlate them with census data and eBird pigeon sightings. 
+
+## Our Questions
+
+We began with a number of intial questions: 
+
+1) What are the types of pigeon-related complaints made to 311 by New York City residents?
+2) What are the trends in complaint type, amount, and location? 
+3) Are there correlations between pigeon-related complaints and pigeon sightings in eBird? 
+
+Once we familiarized ourselves with the data, we became interested in the time it took to resolve complaints:
+
+1) Are there areas where pigeon complaints are resolved more slowly or quickly? 
+2) Do these areas correspond with income levels, based on census data?
+3) Was the resolution time randomly distributed across the boroughs or correlated with neighborhood? 
 
 ## Data
+
 This analysis incorporated data from three sources: 
 
 1) 311 Pigeon Complaint Data. NYC Open Data. https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data 
+
 2) EOD – eBird Observation Dataset. Cornell Lab of Ornithology. https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e 
+
 3) Income Data Tables. United States Census Bureau. https://www.census.gov/topics/income-poverty/income/data/tables.html 
 
 ### Data collection and cleaning 
@@ -47,5 +61,7 @@ This analysis incorporated data from three sources:
 
 
 
+## Citations 
 
+https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons 
 
