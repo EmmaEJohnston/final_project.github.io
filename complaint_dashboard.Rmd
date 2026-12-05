@@ -3,7 +3,7 @@ title: "Real-Time Monitoring of 311 Pigeon-Related Complaints"
 output: 
   flexdashboard::flex_dashboard:
     navbar:
-      - {title: "Back to Website", href: "https://github.com/EmmaEJohnston/final_project", align: right}
+      - {title: "Back to Website", href: "https://emmaejohnston.github.io/final_project.github.io/index.html",  align: right}
     orientation: columns
     vertical_layout: fill
 ---
@@ -38,7 +38,8 @@ Column {data-width=500}
 ### Yearly trends in the number of complaints (ADD COUNTS and top ALIGN)
 
 ```{r}
-pigeon_311_api_df |> 
+yearly_trends_plot = 
+  pigeon_311_api_df |> 
   count(created_year, name = "n_reports") |> 
   ggplot(aes(x = created_year, y = n_reports)) +
   geom_line() +
@@ -55,6 +56,8 @@ pigeon_311_api_df |>
     ) +
   theme_minimal() + 
   theme(panel.grid.minor = element_blank())
+
+ggplotly(yearly_trends_plot)
 ```
 
 Column {data-width=500}
