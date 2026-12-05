@@ -158,8 +158,10 @@ Data are imported and tidied. `pigeon_311_df` is the 311 dataset. `pigeon_ebird_
 ## Analyses:
 
 #### Yearly trends in the number of complaints
+
 ```{r}
-pigeon_311_df |> 
+complaints_yearly_trend = 
+  pigeon_311_df |> 
   count(created_year, name = "n_reports") |> 
   ggplot(aes(x = created_year, y = n_reports)) +
   geom_line() +
@@ -177,10 +179,37 @@ pigeon_311_df |>
   theme_minimal() + 
   theme(panel.grid.minor = element_blank())
 ```
+**Included on index page**
 
-The number of pigeon-related 311 complaints steadily increased between 2020 and 2025. 2026 not over yet --> looks like it plateued but will most likely still be an increase (albeit a smaller one)
+#### Seasonal trends in the level of complaints across years 
+
+```{r}
+complaints_seasonal_trend =
+  pigeon_311_df |> 
+  count(created_month, name = "n_reports") |> 
+  ggplot(aes(x = created_month, y = n_reports, group = 1)) +
+  geom_line() +
+  geom_point() +
+  scale_y_continuous(
+    breaks = seq(0, 1000, 200),
+    limits = c(0, 1000)
+    ) +
+  labs(
+    title = "311 Pigeon-Related Complaints per Month Across Years",
+    x = "Month",
+    y = "Number of Pigeon-Related Complaints"
+    ) +
+  theme_minimal()
+
+complaint_trend = 
+  complaints_yearly_trend / complaints_seasonal_trend
+
+ggsave("figures/complaint_trend.png")
+```
+**Included on index page**
 
 #### Yearly trends in the number of complaints by borough
+
 ```{r, message = FALSE}
 pigeon_311_df |> 
   group_by(borough, created_year) |> 
@@ -206,30 +235,123 @@ pigeon_311_df |>
     )
 ```
 
-Yearly trends in number of pigeon-related 311 complaints differed across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
+We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
 
-#### Seasonal trends in the level of complaints across years 
+#### Type and details of complaints 
+
+```{r}
+complaint_type_plot = 
+  pigeon_311_df |> 
+  count(complaint_type, name = "n_reports") |> 
+  ggplot(aes(x = complaint_type, y = n_reports)) +
+  geom_col() +
+  labs(
+    title = "311 Pigeon-Related Complaint Types",
+    x = "Complaint Type",
+    y = "Number of Pigeon-Related Complaints"
+  ) +
+  theme_minimal()
+
+complaint_descriptor_plot = 
+  pigeon_311_df |> 
+  filter(!is.na(complaint_descriptor), complaint_descriptor != "N/A") |>
+  count(complaint_descriptor, name = "n_reports") |> 
+  ggplot(aes(x = complaint_descriptor, y = n_reports)) +
+  geom_col() +
+  labs(
+    title = "311 Pigeon-Related Complaint Descriptors",
+    x = "Complaint Descriptor",
+    y = "Number of Pigeon-Related Complaints"
+  ) +
+  theme_minimal()
+
+complaint_type_plot + complaint_descriptor_plot
+```
+
+I can make all of these plots more attractive once we commit to including them!! 
+
+
+- See next exhibits. I made tables which may be easier to present, especially because the trapping pigeon result is hard to interpret in the figure. 
+
 ```{r}
 pigeon_311_df |> 
-  count(created_month, name = "n_reports") |> 
-  ggplot(aes(x = created_month, y = n_reports, group = 1)) +
-  geom_line() +
-  geom_point() +
-  scale_y_continuous(
-    breaks = seq(0, 1000, 200),
-    limits = c(0, 1000)
-    ) +
+  count(complaint_type, name = "n_reports") |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    col.names = c("Complaint Type", "Number of Reports"),
+    align = "lll"
+    )
+  
+pigeon_311_df |> 
+  filter(complaint_type == "Unsanitary Pigeon Condition") |> 
+  count(complaint_descriptor, name = "n_reports") |> 
+  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    digits = 2, 
+    col.names = c("Complaint Detail", "Number of Reports", "Proportion of Reports"),
+    align = "lll"
+    )
+```
+
+[Add description of exhibit?]
+
+#### Number of complaints by building type
+
+- Residential building versus commercial building versus school versus
+  street area, etc.
+```{r}
+pigeon_311_df |> 
+  count(location_type, name = "n_reports") |> 
+  mutate(location_type = fct_reorder(location_type, n_reports)) |>
+  ggplot(aes(x = location_type, y = n_reports)) +
+  geom_col() +
+  coord_flip() +
+  scale_y_continuous() +
   labs(
-    title = "311 Pigeon-Related Complaints per Month Across Years",
-    x = "Month",
+    title = "311 Pigeon-Related Complaints by Building Type",
+    x = "Building Type",
     y = "Number of Pigeon-Related Complaints"
     ) +
   theme_minimal()
 ```
 
-Across years, the number of 311 pigeon-related complaints peaks during summer in July before reaching a low point during winter in December. 
+Table may be more straightforward here, too: 
+
+```{r}
+pigeon_311_df |> 
+  count(location_type, name = "n_reports") |> 
+  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
+  arrange(desc(n_reports)) |> 
+  knitr::kable(
+    digits = 2, 
+    col.names = c("Building Type", "Number of Reports", "Proportion of Reports"),
+    align = "lll"
+    )
+```
+
+[Add description of exhibit?]
+
+#### Distribution of complaint locations 
+
+```{r}
+ggplot()+
+    geom_sf(
+    data = income_df,
+    color="grey84") +
+  geom_sf(
+    data = pigeon_311_sf, 
+    size = 0.1,
+    alpha = 0.1,
+    color = "red"
+  ) +
+  theme_void()+
+  labs(
+    title = "Locations of 311 Pigeon Related Complaints, 2020-2026")
+```
 
 #### Spatial visualization of complaints, E-Bird sightings, and median household income
+
 ```{r, message = FALSE, warning = FALSE}
 land_boundary_sf =
   read_csv("data/Modified_Zip_Code_Tabulation_Areas_(MODZCTA)_20260924.csv") |> 
@@ -256,21 +378,6 @@ ggplot() +
     labs(
     title = "Median Annual Household Income by Census Tract, 2024",
     caption = "*grey areas represent census tracts for which median household \nincome is not estimated by the ACS due to a small populations")
-  
-#Complaint locations
-ggplot()+
-    geom_sf(
-    data = income_df,
-    color="grey84") +
-  geom_sf(
-    data = pigeon_311_sf, 
-    size = 0.1,
-    alpha = 0.1,
-    color = "red"
-  ) +
-  theme_void()+
-  labs(
-    title = "Locations of 311 Pigeon Related Complaints, 2020-2026")
 
 #ebird sighting locations
 ggplot()+
@@ -290,8 +397,12 @@ ggplot()+
 
 [Add description of exhibits?]
 
+#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon complaints?
+
+tbd
+
 #### Spatial visualization of number of pigeon complaints and ebird sightings per census tract 
-**unsure if this step should go in the data cleaning
+
 ```{r}
 pigeon_counts_census_tract =
   income_df |> 
@@ -353,6 +464,7 @@ complaints_census_tract_map+sightings_census_tract_map
 [Add description of exhibits?]
 
 #### Scatterplots to visualize correlation between pigeon complaints, pigeon sightings, and income
+
 ```{r}
 income_by_complaints =
   pigeon_counts_census_tract |> 
@@ -397,100 +509,11 @@ income_by_complaints + income_by_sightings
 
 - Additional analyses by borough and neighborhood (incorporate income)?
 
-#### Type and details of complaints 
-```{r}
-complaint_type_plot = 
-  pigeon_311_df |> 
-  count(complaint_type, name = "n_reports") |> 
-  ggplot(aes(x = complaint_type, y = n_reports)) +
-  geom_col() +
-  labs(
-    title = "311 Pigeon-Related Complaint Types",
-    x = "Complaint Type",
-    y = "Number of Pigeon-Related Complaints"
-  ) +
-  theme_minimal()
+#### How many 311 pigeon-related complaints have been resolved vs. unresolved? 
+tbd
 
-complaint_descriptor_plot = 
-  pigeon_311_df |> 
-  filter(!is.na(complaint_descriptor), complaint_descriptor != "N/A") |>
-  count(complaint_descriptor, name = "n_reports") |> 
-  ggplot(aes(x = complaint_descriptor, y = n_reports)) +
-  geom_col() +
-  labs(
-    title = "311 Pigeon-Related Complaint Descriptors",
-    x = "Complaint Descriptor",
-    y = "Number of Pigeon-Related Complaints"
-  ) +
-  theme_minimal()
+#### How long it takes for a 311 pigeon-related complaint to get resolved?
 
-complaint_type_plot + complaint_descriptor_plot
-```
-
-I can make all of these plots more attractive once we commit to including them!! 
-
-
-- See next exhibits. I made tables which may be easier to present, especially because the trapping pigeon result is hard to interpret in the figure. 
-
-```{r}
-pigeon_311_df |> 
-  count(complaint_type, name = "n_reports") |> 
-  arrange(desc(n_reports)) |> 
-  knitr::kable(
-    col.names = c("Complaint Type", "Number of Reports"),
-    align = "lll"
-    )
-  
-pigeon_311_df |> 
-  filter(complaint_type == "Unsanitary Pigeon Condition") |> 
-  count(complaint_descriptor, name = "n_reports") |> 
-  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
-  arrange(desc(n_reports)) |> 
-  knitr::kable(
-    digits = 2, 
-    col.names = c("Complaint Detail", "Number of Reports", "Proportion of Reports"),
-    align = "lll"
-    )
-```
-
-[Add description of exhibit?]
-
-#### Number of complaints by building type
-- Residential building versus commercial building versus school versus
-  street area, etc.
-```{r}
-pigeon_311_df |> 
-  count(location_type, name = "n_reports") |> 
-  mutate(location_type = fct_reorder(location_type, n_reports)) |>
-  ggplot(aes(x = location_type, y = n_reports)) +
-  geom_col() +
-  coord_flip() +
-  scale_y_continuous() +
-  labs(
-    title = "311 Pigeon-Related Complaints by Building Type",
-    x = "Building Type",
-    y = "Number of Pigeon-Related Complaints"
-    ) +
-  theme_minimal()
-```
-
-Table may be more straightforward here, too: 
-
-```{r}
-pigeon_311_df |> 
-  count(location_type, name = "n_reports") |> 
-  mutate(proportion_reports = n_reports / sum(n_reports)) |> 
-  arrange(desc(n_reports)) |> 
-  knitr::kable(
-    digits = 2, 
-    col.names = c("Building Type", "Number of Reports", "Proportion of Reports"),
-    align = "lll"
-    )
-```
-
-[Add description of exhibit?]
-
-#### How long it takes for a 311 Pigeon call to get resolved
 ```{r, warning = FALSE}
 pigeon_311_df %>%
   summarise(
@@ -548,6 +571,7 @@ pigeon_311_df %>%
 ```
 
 #### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
+
 ```{r}
 # Load neighborhood bounds:
 nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojson?accessType=DOWNLOAD") |>
@@ -605,6 +629,7 @@ The above results suggest the following:
 - The exact reason for this spatial distribution is unclear. We ran a test with income, and didn't find an effect.
 
 ## Examine specific local data:
+
 ```{r}
 lmoran <- localmoran(nta_map$pct_open, lw_nta, alternative = "greater")
 
@@ -667,9 +692,6 @@ Plot 5 is perhaps the most telling. We see that the pigeon complaint closures ar
 [Add description of exhibits?]
 
 - Additional analysis which incorporates income? 
-
-#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon complaints?
-tbd
 
 #### Next steps from last meeting:
 2. Use API to load pigeon data.
