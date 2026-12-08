@@ -43,6 +43,14 @@ This analysis incorporated data from three sources:
 
 ## Additional Analyses 
 
+#### Local Moran's I 
+In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
+
+We first grouped the data according to nta neighborhood tract and calculated the proportion of 311 calls never closed in each neighborhood. While most calls get closed eventually, we operated under the assumption that our data capture a random snapshot of non-closure patterns in the city across time, making the proportion of closed calls in each neighborhood representative of that neighborhood's average. Local Moran's I tests whether neighborhoods which share a border have similarly high or similarly low levels of call openness. A significant test indicates non-randomness in closure rates across the map. Global Moran's I indicated significant positive spatial autocorrelation in the percentage of closed complains, I = 0.102, $\mathbb{E}[I] = -0.005$ , z = 2.1615, p < .01533 (queen contiguity, row-standardized weights, n = 193). This finding suggests that there is non-random variation in the pattern on non-closure rates across nyc.
+
+Upon further analysis, Local Moran's I found three distinct clusters across the city that contained non-random variation in proportion of un-closed complaints. [INSERT PLOT HERE] The plot suggests that two distinct clusters in Brooklyn and Queens demonstrate particularly high rates of complaint non-closure, while a group of neighborhoods in the Bronx demonstrates particularly low rates. One of our brilliant team members noticed that the clusters with high rates of non-closure seemed to be located in subway dead-zones. Upon analysis of NYC transit accessibility data, this hypothesis seems to be grounded in reality. [INSERT PLOT HERE] 
+
+The above plot demonstrates distinct visual association between low access to public transit and cluster membership, which the clusters showing correlated high rates of call openness being located in subway "dead zones." The high non-closure rates in these areas could be the result of a few causes. Primarily, these areas may be under-resourced, leading 311 to be less responsive. Additionally, these areas may be less accessible to 311 workers if 311 ever takes calls via public transit. These results demonstrate an important caveat to our exploratory analyses, and demonstrate the need for robust analysis to understand the reasons behind non-random complaint closure before attempting to make inferential claims from these data.
 ## Discussion 
 
 

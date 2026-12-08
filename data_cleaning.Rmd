@@ -532,6 +532,13 @@ nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojs
   st_transform(2263) |>
   select(nta2020, ntaname)
 
+# Load proximity data:
+proximity_df = read_csv("data/proximity.csv") |> 
+  mutate(ntaname = Geography)
+
+nta = nta |> 
+  left_join(proximity_df, by = "ntaname")
+
 # Create a new df based on the boundaries of the neighborhoods.
 pigeon_sf2 <- pigeon_311_df |>
   st_as_sf() |>                    
@@ -571,17 +578,10 @@ lw_nta <- nb2listw(nb_nta, style = "W", zero.policy = TRUE)
 
 # Moran's I
 moran.test(nta_map$pct_open, lw_nta, zero.policy = TRUE)
-moran.test(nta_map$over_one, lw_nta, zero.policy = TRUE)
-moran.test(nta_map$med_days, lw_nta, zero.policy = TRUE, na.action = na.exclude)
 
-# Plot map:
-mapview(nta_map, zcol = "over_one")
 ```
 
-The above results suggest the following:
-
-- Neighborhoods with high rates of calls still open seem to be next to each other. Similarly, neighborhoods with more calls that took over a day to close are clustered together. 
-- The exact reason for this spatial distribution is unclear. We ran a test with income, and didn't find an effect.
+The Moran's I test is significant, suggesting there is correlation in the percentages of open 311 calls based on neighborhood proximity.
 
 #### Examine specific local data:
 ```{r}
@@ -594,29 +594,6 @@ nta_map$lmZ <- lmoran[, "Z.Ii"] # z-scores
 # p-values corresponding to alternative greater
 nta_map$lmp <- lmoran[, "Pr(z > E(Ii))"]
 
-p1 <- tm_shape(nta_map) +
-  tm_polygons(col = "pct_open", title = "Share still open", style = "quantile") +
-  tm_layout(legend.outside = TRUE)
-
-p2 <- tm_shape(nta_map) +
-  tm_polygons(col = "lmI", title = "Local Moran's I",
-              style = "quantile") +
-  tm_layout(legend.outside = TRUE)
-
-p3 <- tm_shape(nta_map) +
-  tm_polygons(col = "lmZ", title = "Z-score",
-              breaks = c(-Inf, 1.65, Inf)) +
-  tm_layout(legend.outside = TRUE)
-
-p4 <- tm_shape(nta_map) +
-  tm_polygons(col = "lmp", title = "p-value",
-              breaks = c(-Inf, 0.05, Inf)) +
-  tm_layout(legend.outside = TRUE)
-
-tmap_arrange(p1, p2, p3, p4)
-```
-
-```{r}
 quad  <- as.character(attr(lmoran, "quadr")$mean)
 cores <- which(nta_map$lmp < 0.05)
 
@@ -630,7 +607,7 @@ cluster_cols   <- c("#d7191c", "#2c7bb6", "#fdae61",
                     "#abd9e9", "#fff2b3", "grey85")
 nta_map$cluster <- factor(nta_map$cluster, levels = cluster_levels)
 
-p5 <- tm_shape(nta) +
+p_moran <- tm_shape(nta) +
   tm_polygons(fill = "grey95", col = "white") +
   tm_shape(nta_map) +
   tm_polygons(fill = "cluster",
@@ -639,7 +616,79 @@ p5 <- tm_shape(nta) +
               ) +
   tm_layout(legend.outside = TRUE)
 
-p5
+p_moran
 ```
 
-Plot 5 is perhaps the most telling. We see that the pigeon complaint closures are organized into three distinct clusters. The blue cluster in the bronx shows negative correlation: complaints in these neighborhoods are almost always closed. In contrast the red clusters show neighborhoods with high correlation in non-closure. These neighborhoods have high rates of 311 pigeon calls that never get closed in the system. Why could this be?
+We see that the pigeon complaint closures are organized into three distinct clusters. The blue cluster in the bronx shows negative correlation: complaints in these neighborhoods are almost always closed. In contrast the red clusters show neighborhoods with high correlation in non-closure. These neighborhoods have high rates of 311 pigeon calls that never get closed in the system. Why could this be?
+
+#### Plot Walkability:
+```{r}
+ggplot() +
+  geom_sf(
+    data = nta_map,
+    aes(fill = pct_open),
+    color = NA
+    ) +
+ scale_fill_gradientn(
+    name = "% of Pigeon-Related 311 Calls \nOpen at Time of Data Collection",
+    colors = scales:: brewer_pal(palette = "YlGnBu")(9)
+    ) +
+  geom_sf(
+    data = land_boundary_sf,
+    fill = NA,
+    color = "grey80"
+    ) +
+  theme_void() +
+  labs(title = "Transit Access Across NYC")
+```
+
+### Plot Clusters on Top of Walkability
+```{r}
+cluster_outlines <- nta_map %>%
+  filter(cluster != "Not significant") |> 
+  group_by(Borough) %>%
+  summarise()         
+
+ggplot() +
+  geom_sf(
+    data = nta_map,
+    aes(fill = Percent),
+    color = NA
+  ) +
+  scale_fill_gradientn(
+    name = "% of Homes Within Walking \nDistance of Public Transit",
+    colors = scales::brewer_pal(palette = "YlOrRd")(9)
+  ) +
+  geom_sf(
+    data = land_boundary_sf,
+    fill = NA,
+    color = "grey80"
+  ) +
+  geom_sf(
+    data = cluster_outlines,
+    aes(color = "Significant cluster"),
+    fill = NA,
+    linewidth = 0.7,
+    show.legend = "line"
+  ) +
+  scale_color_manual(
+    name = NULL,
+    values = c("Significant cluster" = "black")
+  ) +
+  theme_void() +
+  labs(title = "Transit Access Across NYC",
+       subtitle = "Outlines Based on Local Moran's I Cluster")
+```
+The answer could be public transit. The above map shows the percentage of residents in each NYC neighborhood that can walk to public transit. The outlined regions show the clusters identified by the Local Moran's I. We see that the clusters with high rates of 311 call openness are located primarily in subway dead-zones. In contrast, the cluster with extremely low rates of openness seems to be in an are of mixed subway access in the Bronx. Some neighborhoods have extremely high subway access, while the others have very low access.
+
+
+```{r}
+pigeon_311_df |> 
+  mutate(length_open = difftime(closed_date, created_date, units = "days"),
+         closed_month = month(closed_date, label = TRUE)) |> 
+  filter(length_open > 25) |> 
+  ggplot(aes(x = closed_month)) +
+  geom_bar()
+```
+
+
