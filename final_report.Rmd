@@ -43,6 +43,9 @@ This analysis incorporated data from three sources:
 
 ## Additional Analyses 
 
+#### Geospatial Analysis 
+We started by mapping the spatial distribution of pigeon-related 311 complaints. 
+
 #### Local Moran's I 
 In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
 

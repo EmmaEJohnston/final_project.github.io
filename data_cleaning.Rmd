@@ -282,8 +282,21 @@ Pigeon-related complaints mostly occur at residential, commercial, or mixed resi
 
 ### Geospatial Analysis:
 
-#### Distribution of complaint locations: 
-```{r}
+#### Spatial visualization of complaints, E-Bird sightings, and median household income:
+```{r, message = FALSE, warning = FALSE}
+#Make census tract baselayer
+land_boundary_sf =
+  read_csv("data/Modified_Zip_Code_Tabulation_Areas_(MODZCTA)_20260924.csv") |> 
+  st_as_sf( wkt = "the_geom", crs = 4326) |> 
+  st_make_valid() |> 
+  st_union()
+
+income_df = 
+  st_intersection(income_df, land_boundary_sf)
+
+
+#311 complaint locations
+complaint_location_map =
 ggplot()+
     geom_sf(
     data = income_df,
@@ -297,20 +310,42 @@ ggplot()+
     ) +
   theme_void()+
   labs(title = "Locations of 311 Pigeon-Related Complaints, 2020-2026")
+
+ggsave("figures/complaint_location_map.png") 
+
+complaint_location_map
 ```
 
-#### Spatial visualization of complaints, E-Bird sightings, and median household income:
-```{r, message = FALSE, warning = FALSE}
-land_boundary_sf =
-  read_csv("data/Modified_Zip_Code_Tabulation_Areas_(MODZCTA)_20260924.csv") |> 
-  st_as_sf( wkt = "the_geom", crs = 4326) |> 
-  st_make_valid() |> 
-  st_union()
+Complaint locations were most concentrated in the upper west side, upper east side, and lower east side in Manhattan. There also appears to be a cluster of complaints east of Flushing Meadows Corona Park. The city prohibits 311 complaints about pigeon droppings in public parks, which explains why there are few complaints around Central Park and Prospect Park. 
 
-income_df = 
-  st_intersection(income_df, land_boundary_sf)
 
-#income
+```{r}
+#E-Bird sighting locations
+sighting_location_map =
+ggplot()+
+    geom_sf(
+    data = income_df,
+    color="grey84") +
+  geom_sf(
+    data = pigeon_ebird_df, 
+    size = 0.1,
+    alpha = 0.1,
+    color = "red"
+    ) +
+  theme_void()+
+  labs(title = "Locations of Pigeon E-Bird Sightings, 2020-2025")
+
+ggsave("figures/sighting_location_map.png") 
+
+sighting_location_map
+```
+
+Pigeon E-Bird sightings where most abundant in Manahattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with E-Bird susbcriptions. 
+
+
+```{r}
+#Income visualization
+income_map=
 ggplot() +
   geom_sf(
     data = income_df,
@@ -327,39 +362,49 @@ ggplot() +
     title = "Median Annual Household Income by Census Tract, 2024",
     caption = "*grey areas represent census tracts for which median household \nincome is not estimated by the ACS due to a small populations")
 
-#E-Bird sighting locations
-ggplot()+
-    geom_sf(
-    data = income_df,
-    color="grey84") +
-  geom_sf(
-    data = pigeon_ebird_df, 
-    size = 0.1,
-    alpha = 0.1,
-    color = "red"
-    ) +
-  theme_void()+
-  labs(title = "Locations of Pigeon E-Bird Sightings, 2020-2025")
+ggsave("figures/income_map.png") 
+
+income_map
 ```
-
-[Add description of exhibits?]
-
-#### Are there correlations between where pigeon sightings are reported on E-Bird and where people file pigeon complaints?
-
-tbd
+Median Annual Household Income is highest in lower to middle Manhattan as well and northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
 
 #### Spatial visualization of number of complaints and E-Bird sightings per census tract: 
 ```{r}
-pigeon_counts_census_tract =
-  income_df |> 
-  mutate(
-    n_complaints = lengths(st_intersects(income_df, pigeon_311_sf)), 
-    n_sightings = lengths(st_intersects(income_df, pigeon_ebird_df))
-    ) |> 
-  relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
-  st_intersection(land_boundary_sf)
+#Converting to the same CRS
+land_boundary_sf_2263 = 
+  st_transform(land_boundary_sf, 2263)
 
-#complaints
+pigeon_311_sf_2263 = 
+  st_transform(pigeon_311_sf, 2263)
+
+pigeon_ebird_df_2263 = 
+  st_transform(pigeon_ebird_df, 2263)
+
+income_df_2263 = 
+  st_transform(income_df, 2263)
+
+#Park census tracts to remove
+park_fips = c("36061014300","36061029700","36005043503","36005050400",
+  "36005027600", "36005033400", "36005016300", "36005002400", "36047017700",
+  "36047035702", "36047015400", "36047066600", "36047102802", "36047118000",
+  "36047040700", "36081056100", "36081064102", "36081038302",
+  "36081066302","36081121100","36081128300","36081138502","36081028803",
+  "36081065402","36085022802","36085022801","36085015400","36085005902", 
+  "36047017500")
+
+
+pigeon_counts_census_tract =
+  income_df_2263 |> 
+  mutate(
+    n_complaints = lengths(st_intersects(income_df_2263, pigeon_311_sf_2263)), 
+    n_sightings = lengths(st_intersects(income_df_2263, pigeon_ebird_df_2263))
+    ) |> 
+  filter(!geoid %in% park_fips) |> 
+  relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
+  st_intersection(land_boundary_sf_2263)
+
+
+#Complaints by census tract 
 complaints_census_tract_map=
 ggplot() +
   geom_sf(
@@ -370,7 +415,8 @@ ggplot() +
  scale_fill_gradientn(
     name = "Count",
     colors = scales:: brewer_pal(palette = "YlGnBu")(9),
-    trans = "log1p"
+    trans = "log1p",
+    breaks = c(0, 25, 50, 100)
     ) +
   geom_sf(
     data = land_boundary_sf,
@@ -380,7 +426,7 @@ ggplot() +
   theme_void() +
   labs(title = "Number of Pigeon-Related Complaints \nby Census Tract")
 
-#sightings
+#Sightings by census tract 
 sightings_census_tract_map =
 ggplot() +
   geom_sf(
@@ -392,7 +438,7 @@ ggplot() +
     name = "Count",
     colors = scales:: brewer_pal(palette = "YlGnBu")(9),
     trans = "log1p",
-    breaks = c(0, 100, 1000, 10000, 40000)
+    breaks = c(0, 100, 1000)
     ) +
   geom_sf(
     data = land_boundary_sf,
@@ -402,12 +448,56 @@ ggplot() +
   theme_void() +
   labs(title = "Number of E-Bird Pigeon Sightings \nby Census Tract")
 
+comp_concentration_map =
 complaints_census_tract_map+sightings_census_tract_map 
+
+ggsave("figures/compare_concentrations_map.png",
+       width = 12,
+       height = 8,
+       units = "in",
+       dpi = 300) 
+
+comp_concentration_map
 ```
 
-[Add description of exhibits?]
+Census tracts containing only parks were removed from this analysis. The number of pigeon related complains are highest in census tracts in the upper west side and the upper east side in Manhattan. The census tracts with the greatest number of E-Bird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. 
 
-#### Scatterplots to visualize correlation between pigeon complaints, pigeon sightings, and income:
+#### Are there correlations between where pigeon sightings are reported on E-Bird and where people file pigeon complaints?
+```{r}
+pigeon_counts_census_tract =
+  income_df_2263 |> 
+  mutate(
+    n_complaints = lengths(st_intersects(income_df_2263, pigeon_311_sf_2263)), 
+    n_sightings = lengths(st_intersects(income_df_2263, pigeon_ebird_df_2263))) |> 
+  filter(!geoid %in% park_fips) |> 
+  relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
+  st_intersection(land_boundary_sf_2263) 
+
+
+complaints_by_sightings =
+  pigeon_counts_census_tract |> 
+  ggplot(aes(x = n_sightings, y = n_complaints)) + 
+  geom_point(
+    color = "turquoise4",
+    alpha = 0.5
+    ) +
+  scale_x_continuous(transform = "log1p", 
+                     breaks = c(0, 1, 10, 100, 1000)) +
+  scale_y_continuous(transform = "log1p", 
+                     breaks = c(0, 1, 10, 100, 1000)) +
+  labs(
+    title    = "Pigeon-Related Complaints and Sightings \nby Census Tract",
+    x        = "Number of Pigeon Sightings",
+    y        = "Number Complaints"
+    ) +
+  theme_minimal()
+
+ggsave("figures/complaints_sightings_scatter.png")
+```
+
+The scatter plot highlights little to no relationship between pigeon complaints and pigeon sightings. 
+
+#### Are there correlations between where 311 complaints and median annual household income?
 ```{r}
 income_by_complaints =
   pigeon_counts_census_tract |> 
@@ -416,14 +506,24 @@ income_by_complaints =
     color = "turquoise4",
     alpha = 0.5
     ) +
-  scale_y_continuous(limits = c(0, 130)) +
+  scale_y_continuous(transform = "log1p", 
+                     breaks = c(0, 1, 10, 100))+
   labs(
     title    = "Pigeon-Related Complaints and Median Income \nby Census Tract",
     x        = "Median Annual Household Income ($)",
     y        = "Number Complaints"
     ) +
   theme_minimal()
+  
+ggsave("figures/complaints_income_scatter.png")
 
+complaints_by_sightings
+```
+
+The scatter plot does not highlight an obvious correlation between income and pigeon complaints. 
+
+#### Are there correlations between where pigeon sightings and median annual household income?
+```{r}
 income_by_sightings =
   pigeon_counts_census_tract |> 
   ggplot(aes(x = estimate, y = n_sightings)) + 
@@ -431,8 +531,8 @@ income_by_sightings =
     color = "turquoise4",
     alpha = 0.5
     ) +
-  scale_y_continuous(
-    limits = c(0, 6000))+
+  scale_y_continuous(transform = "log1p", 
+                     breaks = c(0, 1, 10, 100))+
   labs(
     title    = "Pigeon eBrid Sightings and Median Income \nby Census Tract",
     x        = "Median Annual Household Income ($)",
@@ -440,13 +540,14 @@ income_by_sightings =
     ) +
   theme_minimal()
 
-income_by_complaints + income_by_sightings
-#can also create density plots for this 
+
+ggsave("figures/sightings_income_scatter.png")
+
+income_by_sightings
 ```
 
-[Add description of exhibits?]
+The scatter plot highlights a slight postive relationship between pigeon sightings and median annual household income, especially in census tracts with a median annual household income above $150,000. 
 
-- Additional analyses by borough and neighborhood (incorporate income)?
 
 ### Complaint Resolution Analysis:
 
