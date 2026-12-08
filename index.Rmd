@@ -6,24 +6,35 @@ output: html_document
 As an avid NYC birder, I look through my binoculars each weekend. And what do I see? Pigeons. From a distance, these birds are, at most, a minor nuisance (as they scare away other birds). However, to many people, they are enough of a bother to submit pigeon-related complaints via 311. We were curious to investigate the issues these pigeons cause in the lives of New Yorkers. 
 
 <img src="pigeon.jpeg" style="width:55%; display: block; margin: 0 auto;"> 
+<br> <br>
 
 ### Trends in 311 Pigeon-Related Complaints 
 
-```{r}
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "90%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
 knitr::include_graphics("figures/complaint_trend.png") 
 ```
 
-Pigeon-related 311 complaints are a growing issues in New York City. Since 2020, there has been a steady increase in the number of complaints submitting. Across years, the number of 311 pigeon-related complaints peaks during summer in July before reaching a low point each December. 
+Pigeon-related 311 complaints are a growing issues in New York City. Since 2020, there has been a steady increase in the number of complaints submitted. Across years, the number of 311 pigeon-related complaints peaks during summer in July before reaching a low point in December. 
+<br> <br>
 
-### More about New York City's most famous bird  
+### More About New York City's Most Famous Bird  
 
-Almost all the pigeons which call New York City home are of the same feral subspecies: *Columba livia* or, less formally, the rock dove. While there are wild rock doves, our NYC pigeons are descended from released domesticated pigeons. Pigeons are the earliest known bird to be domesticated, with some researchers believing that domestication practices go back as far as 10,000 years. They were kept as pets and used to send messages with the help of their internal "pigeon GPS", which tracks the Earth's magnetic field to help the pigeon orient itself. The feral pigeons on the NYC streets have chosen to remain close to human activity despite no longer being kept as pets (usually). 
+Almost all the pigeons which call New York City home are of the same feral subspecies: *Columba livia* or, less formally, the rock dove. While there are wild rock doves, our NYC pigeons are descended from released, domesticated pigeons. Pigeons are the earliest known bird to be domesticated, with some researchers believing that domestication practices go back as far as 10,000 years. They were kept as pets and used to send messages with the help of their internal "pigeon GPS," which tracks the Earth's magnetic field to help the pigeon orient itself. The feral pigeons on the NYC streets have chosen to remain close to human activity despite no longer being kept as pets (usually). 
 
-NYC pigeons range in color from dark gray to beige, and they are darker than their wild counterparts, perhaps to blend in to the city's concrete and pavement. Largely social birds, pigeons spend their time with familiar friendship groups called kits or flocks. They are monogamous, and they mate for life. Lovebirds! 
+NYC pigeons range in color from dark gray to beige, and they are darker than their wild counterparts, perhaps to blend in with the city's concrete and pavement. Largely social birds, pigeons spend their time with familiar friendship groups called kits or flocks. They are monogamous, and they mate for life. Lovebirds! 
 
-They mostly eat seeds, grains, or the occasional breadcrumb (although people should avoid feeding pigeons as a rule), but they also eat insects and worms. They usually live between 2-5 years but have been known to live up to 30 in captivity. 
+They mostly eat seeds, grains, or the occasional breadcrumb (although people should avoid feeding pigeons as a rule), but they also eat insects and worms. They usually live between 2 and 5 years but have been known to live up to 30 years in captivity. 
 
-Despite their colorful history, pigeons today are less appreciated than they once were. In fact, a number of pigeon-related complaints are submitted to 311 each day. We wanted to investigate trends in these pigeon-related complaints and correlate them with census data and eBird pigeon sightings. 
+Despite their colorful history, pigeons today are less appreciated than they once were. In fact, a number of pigeon-related complaints are submitted to 311 each day. In our final project, we investigated trends in these pigeon-related complaints and correlated them with census data and eBird pigeon sightings. 
 
 <img src="pigeon_face.jpeg" style="width:55%; display: block; margin: 0 auto;"> 
 

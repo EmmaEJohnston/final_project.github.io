@@ -35,13 +35,18 @@ pigeon_311_api_df =
 Column {data-width=500}
 -----------------------------------------------------------------------
 
-### Yearly trends in the number of complaints (ADD COUNTS and top ALIGN)
+### Yearly trends in the number of complaints
 
 ```{r}
 yearly_trends_plot = 
   pigeon_311_api_df |> 
-  count(created_year, name = "n_reports") |> 
-  ggplot(aes(x = created_year, y = n_reports)) +
+  count(created_year, name = "n_complaints") |> 
+  ggplot(aes(x = created_year, 
+             y = n_complaints,
+             text = paste0("Year: ", created_year,
+                           "<br>Number of Complaints: ", n_complaints)
+             )
+         ) +
   geom_line() +
   geom_point() +
   scale_x_continuous(breaks = seq(2020, as.numeric(format(Sys.Date(), "%Y")), 1)) +
@@ -57,7 +62,8 @@ yearly_trends_plot =
   theme_minimal() + 
   theme(panel.grid.minor = element_blank())
 
-ggplotly(yearly_trends_plot)
+ggplotly(yearly_trends_plot, tooltip = "text") |> 
+  layout(hoverlabel = list(align = "left"))
 ```
 
 Column {data-width=500}
