@@ -371,59 +371,173 @@ minor nuisance (as they scare away other birds). However, to many
 people, they are enough of a bother to submit pigeon-related complaints
 via 311. We were curious to investigate the issues these pigeons cause
 in the lives of New Yorkers.</p>
+<p>We were inspired by the local New York City birding community and the
+tradition of urban birding. Both amateur birders and ornithologists have
+worked together to produce a number of related studies investigating <a
+href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11066430/">population
+trends</a>, <a
+href="https://newsroom.ucla.edu/releases/characteristics-birds-urban-environment">adaptation
+to city environments</a>, and <a
+href="https://espace.library.uq.edu.au/view/UQ:290536">interactions with
+humans</a>.</p>
+<p>Additionally, we were interested in whether non-responsiveness to
+pigeon-related complaints could be representative of larger issues of
+government negligence.</p>
 </div>
 <div id="our-questions" class="section level2">
 <h2>Our Questions</h2>
-<p>We began with a number of intial questions:</p>
+<p>We began with a number of <strong>initial questions</strong>:</p>
 <ol style="list-style-type: decimal">
-<li>What are the types of pigeon-related complaints made to 311 by New
-York City residents?</li>
-<li>What are the trends in complaint type, amount, and location?</li>
-<li>Are there correlations between pigeon-related complaints and pigeon
-sightings in eBird?</li>
+<li><p>What are the types of pigeon-related complaints made to 311 by
+New York City residents?</p></li>
+<li><p>What are the trends in complaint type, amount, and
+location?</p></li>
+<li><p>Are there correlations between pigeon-related complaints and
+pigeon sightings in eBird?</p></li>
 </ol>
-<p>Once we familiarized ourselves with the data, we became interested in
-the time it took to resolve complaints:</p>
+<p>Once we familiarized ourselves with the data, our questions
+<strong>evolved</strong>:</p>
 <ol style="list-style-type: decimal">
-<li>Are there areas where pigeon complaints are resolved more slowly or
-quickly?</li>
-<li>Do these areas correspond with income levels, based on census
-data?</li>
-<li>Was the resolution time randomly distributed across the boroughs or
-correlated with neighborhood?</li>
+<li><p>Are there areas where pigeon complaints are resolved more slowly
+or quickly?</p></li>
+<li><p>Do these areas correspond with income levels, based on census
+data?</p></li>
+<li><p>Was the resolution time randomly distributed across the boroughs
+or correlated with neighborhood?</p></li>
 </ol>
 </div>
 <div id="data" class="section level2">
 <h2>Data</h2>
-<p>This analysis incorporated data from three sources:</p>
+<div id="data-sources-collection-and-cleaning" class="section level3">
+<h3>Data Sources, Collection, and Cleaning</h3>
+<p>This analysis incorporated data from <strong>three
+sources</strong>:</p>
 <ol style="list-style-type: decimal">
-<li><p>311 Pigeon Complaint Data. NYC Open Data. <a
-href="https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data"
-class="uri">https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data</a></p></li>
-<li><p>EOD – eBird Observation Dataset. Cornell Lab of Ornithology. <a
-href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e"
-class="uri">https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e</a></p></li>
-<li><p>Income Data Tables. United States Census Bureau. <a
-href="https://www.census.gov/topics/income-poverty/income/data/tables.html"
-class="uri">https://www.census.gov/topics/income-poverty/income/data/tables.html</a></p></li>
+<li><a
+href="https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data">311
+Pigeon Complaint Data</a>. NYC Open Data.</li>
 </ol>
-<div id="data-collection-and-cleaning" class="section level3">
-<h3>Data collection and cleaning</h3>
+<p>Our pigeon-related 311 complaint data was filtered from a public
+database of the 311 calls made each day across the city. This included
+data collected between 2020 - 2026. Each unique report included
+information on <strong>key variables</strong>:</p>
+<ul>
+<li><p>the date and time of complaint creation and resolution</p></li>
+<li><p>complaint location, including latitude, longitude, borough, and
+building type</p></li>
+<li><p>complaint type</p></li>
+</ul>
+<ol start="2" style="list-style-type: decimal">
+<li><a
+href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e">EOD
+– eBird Observation Dataset</a>. Cornell Lab of Ornithology.</li>
+</ol>
+<p>In order to examine pigeon sightings in New York City, we filtered
+the observation database from eBird, a citizen-science platform that
+allows participants to log bird sightings. We were most interested in
+the location of pigeon sightings, based on longitude and latitude.</p>
+<ol start="3" style="list-style-type: decimal">
+<li><a
+href="https://www.census.gov/topics/income-poverty/income/data/tables.html">Income
+Data Tables</a>. United States Census Bureau.</li>
+</ol>
+<p>To investigate how pigeon-related 311 complaints and complaint
+resolution related to income data, we utilized Census data.</p>
+<ol start="4" style="list-style-type: decimal">
+<li><p>Neighborhood bounds?</p></li>
+<li><p>Proximity data?</p></li>
+</ol>
 </div>
+</div>
+<div id="data-wrangling" class="section level2">
+<h2>Data Wrangling</h2>
+<p>We combined our cleaned pigeon-related 311 complaint data
+<code>pigeon_311_df</code> with our census income data
+<code>income_df</code> to produce a merged dataset
+<code>pigeon_311_df</code>. We also loaded and processed the eBird data
+<code>pigeon_ebird_df</code>, which included subsetting the data by NYC
+boundary to focus solely on pigeon sightings within NYC.</p>
 </div>
 <div id="exploratory-analyses" class="section level2">
 <h2>Exploratory analyses</h2>
+<div id="trends-in-pigeon-related-complaints" class="section level4">
+<h4>Trends in pigeon-related complaints</h4>
+<p>Our initial exploratory analyses investigated how pigeon-related 311
+complaints have changed over the years, and whether the amount of
+complaints changes seasonally. Pigeon-related complaints have steadily
+increased since 2020. This is a growing issue. Across years, complaints
+tend to increase throughout the summer months before peaking in August,
+when the heat of the city most likely exacerbates the impacts of
+unsanitary pigeon conditions. Complaints hit a year-low each December,
+when the holiday spirit warms the hearts of even the most pigeon-averse
+community members.</p>
+<p><img src="figures/complaint_trend.png" alt="" width="1500" /></p>
+<p>We see different yearly trends in the number of pigeon-related 311
+complaints across boroughs. The number of complaints between 2020 and
+2026 in the Bronx and Staten Island was stable. The number of complains
+in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with
+the increase being much greater in Manhattan. The divergence in trend
+between Manhattan and Brooklyn or Queens began in 2024.</p>
+<p><img src="figures/complaint_trend_borough.png" alt="" width="80%" /></p>
+</div>
 <div id="results-summaries-and-visualizations" class="section level3">
 <h3>Results, summaries, and visualizations</h3>
+<div id="geospatial-analysis" class="section level4">
+<h4>Geospatial Analysis</h4>
+<p>We mapped the distribution of locations of pigeon-related 311
+complaints across the city. Complaints are most concentrated in the
+Upper West Side, Upper East Side, and Lower East Side in Manhattan.
+There also appears to be a cluster of complaints east of Flushing
+Meadows Corona Park. The city prohibits 311 complaints about pigeon
+droppings in public parks, which explains why there are few complaints
+within Central Park and Prospect Park (but perhaps a larger number in
+the adjacent neighborhoods).</p>
+<p><img src="figures/complaint_location_map.png" alt="" width="90%" /></p>
+<p>We then investigated the locations of pigeon eBird sightings were
+most abundant in Manahattan and Northwestern Brooklyn. Central Park and
+Prospect Park have very high concentrations of pigeon sightings, likely
+due to more frequent visiting by those with eBird subscriptions.</p>
+<p><img src="figures/sighting_location_map.png" alt="" width="80%" /></p>
+<p>Finally, we mapped income distribution using census data in New York
+City. Median Annual Household Income is highest in lower to middle
+Manhattan as well and Northwestern Brooklyn. It is lowest in the South
+Bronx, with many census tracts having a median household income below
+$50,000.</p>
+<p><img src="figures/income_map.png" alt="" width="80%" /></p>
+<p>We next analyzed the number of pigeon-related complaints and the
+number of eBird sightings by census tract. The number of pigeon-related
+complaints are highest in census tracts in the Upper West Side and the
+Upper East Side in Manhattan. The census tracts with the greatest number
+of eBird pigeon sightings were areas with lots of green space like
+Randall’s Island and Jamaica Bay Wildlife Refuge. Census tracts
+containing only parks were removed from this analysis.</p>
+<p><img src="figures/compare_concentrations_map.png" alt="" width="80%" /></p>
+<p>To investigate any potential correlation between where pigeon
+sightings were reported on eBird and where people file pigeon
+complaints, we made a scatter plot. We saw little to no relationship
+between number of pigeon complaints and eBird pigeon sightings.</p>
+<p><img src="figures/complaints_sightings_scatter.png" alt="" width="80%" /></p>
+<p>We used a second scatter plot to investigate correlations between
+location of pigeon-related 311 complaints and median annual household
+income. We found no relationship between income and pigeon
+complaints.</p>
+<p><img src="figures/complaints_income_scatter.png" alt="" width="80%" /></p>
+<p>Finally, we wanted to use a scatter plot to investigate eBird pigeon
+sightings and median annual household income. The scatter plot
+highlights a slight positive relationship between pigeon sightings and
+median annual household income, especially in census tracts with a
+median annual household income above $150,000. This may mean that areas
+with higher household incomes are more likely to have an eBird account
+and participate in birding.</p>
+<p><img src="figures/sightings_income_scatter.png" alt="" width="80%" /></p>
+</div>
+</div>
+<div id="pigeon-resolution-analyses" class="section level3">
+<h3>Pigeon Resolution Analyses</h3>
 </div>
 </div>
 <div id="additional-analyses" class="section level2">
 <h2>Additional Analyses</h2>
-<div id="geospatial-analysis" class="section level4">
-<h4>Geospatial Analysis</h4>
-<p>We started by mapping the spatial distribution of pigeon-related 311
-complaints.</p>
-</div>
 <div id="local-morans-i" class="section level4">
 <h4>Local Moran’s I</h4>
 <p>In exploratory analyses, we noticed a significant number of 311 calls
@@ -469,8 +583,11 @@ accessible to 311 workers if 311 ever takes calls via public transit.
 These results demonstrate an important caveat to our exploratory
 analyses, and demonstrate the need for robust analysis to understand the
 reasons behind non-random complaint closure before attempting to make
-inferential claims from these data. ## Discussion</p>
+inferential claims from these data.</p>
 </div>
+</div>
+<div id="discussion" class="section level2">
+<h2>Discussion</h2>
 </div>
 <div id="citations" class="section level2">
 <h2>Citations</h2>

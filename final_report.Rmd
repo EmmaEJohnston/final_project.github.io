@@ -11,40 +11,206 @@ output:
 
 As an avid NYC birder, I look through my binoculars each weekend. And what do I see? Pigeons. From a distance, these birds are, at most, a minor nuisance (as they scare away other birds). However, to many people, they are enough of a bother to submit pigeon-related complaints via 311. We were curious to investigate the issues these pigeons cause in the lives of New Yorkers. 
 
+We were inspired by the local New York City birding community and the tradition of urban birding. Both amateur birders and ornithologists have worked together to produce a number of related studies investigating [population trends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11066430/), [adaptation to city environments](https://newsroom.ucla.edu/releases/characteristics-birds-urban-environment), and [interactions with humans](https://espace.library.uq.edu.au/view/UQ:290536). 
+
+Additionally, we were interested in whether non-responsiveness to pigeon-related complaints could be representative of larger issues of government negligence. 
+
 ## Our Questions
 
-We began with a number of intial questions: 
+We began with a number of **initial questions**: 
 
 1) What are the types of pigeon-related complaints made to 311 by New York City residents?
+
 2) What are the trends in complaint type, amount, and location? 
+
 3) Are there correlations between pigeon-related complaints and pigeon sightings in eBird? 
 
-Once we familiarized ourselves with the data, we became interested in the time it took to resolve complaints:
+Once we familiarized ourselves with the data, our questions **evolved**: 
 
 1) Are there areas where pigeon complaints are resolved more slowly or quickly? 
+
 2) Do these areas correspond with income levels, based on census data?
+
 3) Was the resolution time randomly distributed across the boroughs or correlated with neighborhood? 
 
 ## Data
 
-This analysis incorporated data from three sources: 
+### Data Sources, Collection, and Cleaning 
 
-1) 311 Pigeon Complaint Data. NYC Open Data. https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data 
+This analysis incorporated data from **three sources**: 
 
-2) EOD – eBird Observation Dataset. Cornell Lab of Ornithology. https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e 
+1) [311 Pigeon Complaint Data](https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data). NYC Open Data. 
 
-3) Income Data Tables. United States Census Bureau. https://www.census.gov/topics/income-poverty/income/data/tables.html 
+Our pigeon-related 311 complaint data was filtered from a public database of the 311 calls made each day across the city. This included data collected between 2020 - 2026. Each unique report included information on **key variables**:
 
-### Data collection and cleaning 
+- the date and time of complaint creation and resolution
+
+- complaint location, including latitude, longitude, borough, and building type
+
+- complaint type 
+
+2) [EOD – eBird Observation Dataset](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e). Cornell Lab of Ornithology. 
+
+In order to examine pigeon sightings in New York City, we filtered the observation database from eBird, a citizen-science platform that allows participants to log bird sightings. We were most interested in the location of pigeon sightings, based on longitude and latitude. 
+
+3) [Income Data Tables](https://www.census.gov/topics/income-poverty/income/data/tables.html). United States Census Bureau. 
+
+To investigate how pigeon-related 311 complaints and complaint resolution related to income data, we utilized Census data. 
+
+4) Neighborhood bounds?
+
+5) Proximity data? 
+
+## Data Wrangling 
+
+We combined our cleaned pigeon-related 311 complaint data `pigeon_311_df` with our census income data `income_df` to produce a merged dataset `pigeon_311_df`. We also loaded and processed the eBird data `pigeon_ebird_df`, which included subsetting the data by NYC boundary to focus solely on pigeon sightings within NYC. 
 
 ## Exploratory analyses 
 
+#### Trends in pigeon-related complaints 
+
+Our initial exploratory analyses investigated how pigeon-related 311 complaints have changed over the years, and whether the amount of complaints changes seasonally. Pigeon-related complaints have steadily  increased since 2020. This is a growing issue. Across years, complaints tend to increase throughout the summer months before peaking in August, when the heat of the city most likely exacerbates the impacts of unsanitary pigeon conditions. Complaints hit a year-low each December, when the holiday spirit warms the hearts of even the most pigeon-averse community members. 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/complaint_trend.png") 
+```
+
+We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024.
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "90%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/complaint_trend_borough.png") 
+```
+
 ### Results, summaries, and visualizations
 
-## Additional Analyses 
-
 #### Geospatial Analysis 
-We started by mapping the spatial distribution of pigeon-related 311 complaints. 
+
+We mapped the distribution of locations of pigeon-related 311 complaints across the city. Complaints are most concentrated in the Upper West Side, Upper East Side, and Lower East Side in Manhattan. There also appears to be a cluster of complaints east of Flushing Meadows Corona Park. The city prohibits 311 complaints about pigeon droppings in public parks, which explains why there are few complaints within Central Park and Prospect Park (but perhaps a larger number in the adjacent neighborhoods). 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/complaint_location_map.png") 
+```
+
+We then investigated the locations of pigeon eBird sightings were most abundant in Manahattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird subscriptions. 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/sighting_location_map.png") 
+```
+
+Finally, we mapped income distribution using census data in New York City. Median Annual Household Income is highest in lower to middle Manhattan as well and Northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/income_map.png") 
+```
+
+We next analyzed the number of pigeon-related complaints and the number of eBird sightings by census tract. The number of pigeon-related complaints are highest in census tracts in the Upper West Side and the Upper East Side in Manhattan. The census tracts with the greatest number of eBird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. Census tracts containing only parks were removed from this analysis.
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/compare_concentrations_map.png") 
+```
+
+To investigate any potential correlation between where pigeon sightings were reported on eBird and where people file pigeon complaints, we made a scatter plot. We saw little to no relationship between number of pigeon complaints and eBird pigeon sightings. 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/complaints_sightings_scatter.png") 
+```
+
+We used a second scatter plot to investigate correlations between location of pigeon-related 311 complaints and median annual household income. We found no relationship between income and pigeon complaints.
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/complaints_income_scatter.png") 
+```
+
+Finally, we wanted to use a scatter plot to investigate eBird pigeon sightings and median annual household income. The scatter plot highlights a slight positive relationship between pigeon sightings and median annual household income, especially in census tracts with a median annual household income above $150,000. This may mean that areas with higher household incomes are more likely to have an eBird account and participate in birding. 
+
+```{r, echo=FALSE}
+knitr::opts_chunk$set(  
+  collapse = TRUE,   
+  fig.width = 10,
+  fig.asp = 0.6,       
+  out.width = "80%",   
+  fig.retina = 2,     
+  dpi = 300
+  ) 
+
+knitr::include_graphics("figures/sightings_income_scatter.png") 
+```
+
+### Pigeon Resolution Analyses
+
+## Additional Analyses 
 
 #### Local Moran's I 
 In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
@@ -54,6 +220,7 @@ We first grouped the data according to nta neighborhood tract and calculated the
 Upon further analysis, Local Moran's I found three distinct clusters across the city that contained non-random variation in proportion of un-closed complaints. [INSERT PLOT HERE] The plot suggests that two distinct clusters in Brooklyn and Queens demonstrate particularly high rates of complaint non-closure, while a group of neighborhoods in the Bronx demonstrates particularly low rates. One of our brilliant team members noticed that the clusters with high rates of non-closure seemed to be located in subway dead-zones. Upon analysis of NYC transit accessibility data, this hypothesis seems to be grounded in reality. [INSERT PLOT HERE] 
 
 The above plot demonstrates distinct visual association between low access to public transit and cluster membership, which the clusters showing correlated high rates of call openness being located in subway "dead zones." The high non-closure rates in these areas could be the result of a few causes. Primarily, these areas may be under-resourced, leading 311 to be less responsive. Additionally, these areas may be less accessible to 311 workers if 311 ever takes calls via public transit. These results demonstrate an important caveat to our exploratory analyses, and demonstrate the need for robust analysis to understand the reasons behind non-random complaint closure before attempting to make inferential claims from these data.
+
 ## Discussion 
 
 
