@@ -130,9 +130,9 @@ pigeon_311_df = pigeon_311_df |>
   rename(median_inc_est = estimate, median_inc_moe = moe)
 ```
 
-#### Add E-Bird data:
+#### Add eBird data:
 ```{r, message = FALSE}
-## Load and process ebird data:
+## Load and process eBird data:
 pigeon_ebird_df = read_csv("data/ebird.csv.zip") |> 
   select(
     gbifID, occurrenceID, recordedBy, eventDate, individualCount, 
@@ -143,23 +143,23 @@ pigeon_ebird_df = read_csv("data/ebird.csv.zip") |>
   mutate(event_date = mdy(event_date)) |> 
   st_as_sf(coords = c("longitude", "latitude"), crs = 4326)
 
-## Load nyc boundary:
+## Load NYC boundary:
 nyc <- counties(state = "NY", cb = TRUE) |>
   filter(COUNTYFP %in% c("005", "047", "061", "081", "085")) |>
   st_transform(st_crs(pigeon_ebird_df)) |>
   select(county = NAME)
 
-## Subset the ebird data by nyc boundaries:
+## Subset the eBird data by nyc boundaries:
 pigeon_ebird_df <- st_join(pigeon_ebird_df, nyc, left = FALSE) 
 ```
 
-Data are imported and tidied. `pigeon_311_df` is the 311 dataset. `pigeon_ebird_df` is the E-Bird dataset. 
+Data are imported and tidied. `pigeon_311_df` is the 311 dataset. `pigeon_ebird_df` is the eBird dataset. 
 
 ## Analyses:
 
 ### Exploratory Data Analysis: 
 
-#### Yearly trends in the number of complaints:
+#### Yearly and seasonal trends in the number of complaints:
 ```{r}
 complaints_yearly_trend = 
   pigeon_311_df |> 
@@ -179,10 +179,7 @@ complaints_yearly_trend =
     ) +
   theme_minimal() + 
   theme(panel.grid.minor = element_blank())
-```
 
-#### Seasonal trends in the level of complaints across years:
-```{r}
 complaints_seasonal_trend =
   pigeon_311_df |> 
   count(created_month, name = "n_complaints") |> 
@@ -203,8 +200,12 @@ complaints_seasonal_trend =
 complaint_trend = 
   complaints_yearly_trend / complaints_seasonal_trend
 
-ggsave("figures/complaint_trend.png") # Included on index page
+ggsave("figures/complaint_trend.png") ## Included on index page
+
+complaint_trend
 ```
+
+Pigeon-related 311 complaints are a growing issues in New York City. Since 2020, there has been a steady increase in the number of complaints submitted. Across years, the number of 311 pigeon-related complaints peaks during summer in July before reaching a low point in December. 
 
 #### Yearly trends in the number of complaints by borough:
 ```{r, message = FALSE}
@@ -233,6 +234,8 @@ complaints_yearly_trend_borough =
     )
 
 ggsave("figures/complaint_trend_borough.png") 
+
+complaints_yearly_trend_borough
 ```
 
 We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
@@ -267,7 +270,8 @@ Of "Unsanitary Pigeon Condition" complaints, the complaint detail is "Pigeon Was
 
 #### Number of complaints by building type:
 ```{r}
-pigeon_311_df |> 
+complaint_building_type <-
+  pigeon_311_df |> 
   count(location_type, name = "n_complaints") |> 
   mutate(proportion_complaints = n_complaints / sum(n_complaints)) |> 
   arrange(desc(n_complaints)) |> 
@@ -276,15 +280,19 @@ pigeon_311_df |>
     col.names = c("Building Type", "Number of Complaints", "Proportion of Complaints"),
     align = "lll"
     )
+
+saveRDS(complaint_building_type, "data/complaint_building_type.rds")
+
+complaint_building_type
 ```
 
 Pigeon-related complaints mostly occur at residential, commercial, or mixed residential and commercial buildings. Complaints are most common in 3+ family apartment buildings (35%). 
 
 ### Geospatial Analysis:
 
-#### Spatial visualization of complaints, E-Bird sightings, and median household income:
+#### Spatial visualization of complaints, eBird sightings, and median household income:
 ```{r, message = FALSE, warning = FALSE}
-#Make census tract baselayer
+## Make census tract baselayer
 land_boundary_sf =
   read_csv("data/Modified_Zip_Code_Tabulation_Areas_(MODZCTA)_20260924.csv") |> 
   st_as_sf( wkt = "the_geom", crs = 4326) |> 
@@ -294,11 +302,10 @@ land_boundary_sf =
 income_df = 
   st_intersection(income_df, land_boundary_sf)
 
-
-#311 complaint locations
+## 311 complaint locations
 complaint_location_map =
-ggplot()+
-    geom_sf(
+  ggplot()+
+  geom_sf(
     data = income_df,
     color="grey84"
     ) +
@@ -308,7 +315,7 @@ ggplot()+
     alpha = 0.1,
     color = "red"
     ) +
-  theme_void()+
+  theme_void() +
   labs(title = "Locations of 311 Pigeon-Related Complaints, 2020-2026")
 
 ggsave("figures/complaint_location_map.png") 
@@ -318,12 +325,11 @@ complaint_location_map
 
 Complaint locations were most concentrated in the upper west side, upper east side, and lower east side in Manhattan. There also appears to be a cluster of complaints east of Flushing Meadows Corona Park. The city prohibits 311 complaints about pigeon droppings in public parks, which explains why there are few complaints around Central Park and Prospect Park. 
 
-
 ```{r}
-#E-Bird sighting locations
+## eBird sighting locations
 sighting_location_map =
-ggplot()+
-    geom_sf(
+  ggplot() +
+  geom_sf(
     data = income_df,
     color="grey84") +
   geom_sf(
@@ -333,7 +339,7 @@ ggplot()+
     color = "red"
     ) +
   theme_void()+
-  labs(title = "Locations of Pigeon E-Bird Sightings, 2020-2025")
+  labs(title = "Locations of Pigeon eBird Sightings, 2020-2025")
 
 ggsave("figures/sighting_location_map.png") 
 
@@ -341,12 +347,10 @@ sighting_location_map
 ```
 
 Pigeon eBird sightings were most abundant in Manhattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird susbcriptions. 
-
-
 ```{r}
-#Income visualization
-income_map=
-ggplot() +
+## Income visualization
+income_map =
+  ggplot() +
   geom_sf(
     data = income_df,
     aes(fill = estimate),
@@ -358,19 +362,21 @@ ggplot() +
     trans = "sqrt"
     ) +
   theme_void() +
-    labs(
+  labs(
     title = "Median Annual Household Income by Census Tract, 2024",
-    caption = "*grey areas represent census tracts for which median household \nincome is not estimated by the ACS due to a small populations")
+    caption = "*grey areas represent census tracts for which median household \nincome is not estimated by the ACS due to a small populations"
+    )
 
 ggsave("figures/income_map.png") 
 
 income_map
 ```
+
 Median Annual Household Income is highest in lower to middle Manhattan as well and northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
 
 #### Spatial visualization of number of complaints and eBird sightings per census tract: 
 ```{r}
-#Converting to the same CRS
+## Converting to the same CRS
 land_boundary_sf_2263 = 
   st_transform(land_boundary_sf, 2263)
 
@@ -383,7 +389,7 @@ pigeon_ebird_df_2263 =
 income_df_2263 = 
   st_transform(income_df, 2263)
 
-#Park census tracts to remove
+## Park census tracts to remove
 park_fips = c("36061014300","36061029700","36005043503","36005050400",
   "36005027600", "36005033400", "36005016300", "36005002400", "36047017700",
   "36047035702", "36047015400", "36047066600", "36047102802", "36047118000",
@@ -391,7 +397,6 @@ park_fips = c("36061014300","36061029700","36005043503","36005050400",
   "36081066302","36081121100","36081128300","36081138502","36081028803",
   "36081065402","36085022802","36085022801","36085015400","36085005902", 
   "36047017500")
-
 
 pigeon_counts_census_tract =
   income_df_2263 |> 
@@ -403,10 +408,9 @@ pigeon_counts_census_tract =
   relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
   st_intersection(land_boundary_sf_2263)
 
-
-#Complaints by census tract 
-complaints_census_tract_map=
-ggplot() +
+## Complaints by census tract 
+complaints_census_tract_map =
+  ggplot() +
   geom_sf(
     data = pigeon_counts_census_tract,
     aes(fill = n_complaints),
@@ -426,9 +430,9 @@ ggplot() +
   theme_void() +
   labs(title = "Number of Pigeon-Related Complaints \nby Census Tract")
 
-#Sightings by census tract 
+## Sightings by census tract 
 sightings_census_tract_map =
-ggplot() +
+  ggplot() +
   geom_sf(
     data = pigeon_counts_census_tract,
     aes(fill = n_sightings),
@@ -455,24 +459,25 @@ ggsave("figures/compare_concentrations_map.png",
        width = 12,
        height = 8,
        units = "in",
-       dpi = 300) 
+       dpi = 300
+       ) 
 
 comp_concentration_map
 ```
 
 Census tracts containing only parks were removed from this analysis. The number of pigeon related complains are highest in census tracts in the upper west side and the upper east side in Manhattan. The census tracts with the greatest number of eBird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. 
 
-#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon complaints?
+#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon-related complaints?
 ```{r}
 pigeon_counts_census_tract =
   income_df_2263 |> 
   mutate(
     n_complaints = lengths(st_intersects(income_df_2263, pigeon_311_sf_2263)), 
-    n_sightings = lengths(st_intersects(income_df_2263, pigeon_ebird_df_2263))) |> 
+    n_sightings = lengths(st_intersects(income_df_2263, pigeon_ebird_df_2263))
+    ) |> 
   filter(!geoid %in% park_fips) |> 
   relocate(n_complaints, n_sightings, estimate, moe, geometry) |> 
   st_intersection(land_boundary_sf_2263) 
-
 
 complaints_by_sightings =
   pigeon_counts_census_tract |> 
@@ -481,10 +486,14 @@ complaints_by_sightings =
     color = "turquoise4",
     alpha = 0.5
     ) +
-  scale_x_continuous(transform = "log1p", 
-                     breaks = c(0, 1, 10, 100, 1000)) +
-  scale_y_continuous(transform = "log1p", 
-                     breaks = c(0, 1, 10, 100, 1000)) +
+  scale_x_continuous(
+    transform = "log1p", 
+    breaks = c(0, 1, 10, 100, 1000)
+    ) +
+  scale_y_continuous(
+    transform = "log1p", 
+    breaks = c(0, 1, 10, 100, 1000)
+    ) +
   labs(
     title    = "Pigeon-Related Complaints and Sightings \nby Census Tract",
     x        = "Number of Pigeon Sightings",
@@ -497,7 +506,7 @@ ggsave("figures/complaints_sightings_scatter.png")
 complaints_by_sightings
 ```
 
-The scatter plot highlights little to no relationship between pigeon complaints and pigeon sightings. 
+The scatter plot highlights little to no relationship between pigeon-related complaints and pigeon sightings. 
 
 #### Are there correlations between where 311 complaints and median annual household income?
 ```{r}
@@ -508,8 +517,10 @@ income_by_complaints =
     color = "turquoise4",
     alpha = 0.5
     ) +
-  scale_y_continuous(transform = "log1p", 
-                     breaks = c(0, 1, 10, 100))+
+  scale_y_continuous(
+    transform = "log1p", 
+    breaks = c(0, 1, 10, 100)
+    ) +
   labs(
     title    = "Pigeon-Related Complaints and Median Income \nby Census Tract",
     x        = "Median Annual Household Income ($)",
@@ -522,7 +533,7 @@ ggsave("figures/complaints_income_scatter.png")
 income_by_complaints
 ```
 
-The scatter plot does not highlight an obvious correlation between income and pigeon complaints. 
+The scatter plot does not highlight an obvious correlation between income and pigeon-related complaints. 
 
 #### Are there correlations between where pigeon sightings and median annual household income?
 ```{r}
@@ -533,15 +544,16 @@ income_by_sightings =
     color = "turquoise4",
     alpha = 0.5
     ) +
-  scale_y_continuous(transform = "log1p", 
-                     breaks = c(0, 1, 10, 100))+
+  scale_y_continuous(
+    transform = "log1p", 
+    breaks = c(0, 1, 10, 100)
+    ) +
   labs(
     title    = "Pigeon eBird Sightings and Median Income \nby Census Tract",
     x        = "Median Annual Household Income ($)",
     y        = "Number Sightings"
     ) +
   theme_minimal()
-
 
 ggsave("figures/sightings_income_scatter.png")
 
@@ -608,10 +620,13 @@ pigeon_311_df |>
     mapping = aes(
       x = mean_val, 
       y = Inf, 
-      label = str_c("Mean: ", round(mean_val, 1), " Days", "\nMedian: ", median_val, " Days")),
+      label = str_c("Mean: ", round(mean_val, 1), " Days", "\nMedian: ", median_val, " Days")
+      ),
     vjust = 1.5, hjust = -0.1
     )
 ```
+
+At least half of pigeon-related complaints are resolved on the day of the complaint. The average time to resolution of complaints is 4.9 days.  
 
 ```{r}
 pigeon_311_df %>%
@@ -627,21 +642,23 @@ pigeon_311_df %>%
     )
 ```
 
+At least half of pigeon-related complaints are resolved on the day of the complaint, irrespective of borough. The average time to resolution of complaints varies by borough, ranging from 2.6 days in Manhattan to 8.1 days in Queens.
+
 #### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
 ```{r}
-# Load neighborhood bounds:
+## Load neighborhood bounds:
 nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojson?accessType=DOWNLOAD") |>
   st_transform(2263) |>
   select(nta2020, ntaname)
 
-# Load proximity data:
+## Load proximity data:
 proximity_df = read_csv("data/proximity.csv") |> 
   mutate(ntaname = Geography)
 
 nta = nta |> 
   left_join(proximity_df, by = "ntaname")
 
-# Create a new df based on the boundaries of the neighborhoods.
+## Create a new df based on the boundaries of the neighborhoods.
 pigeon_sf2 <- pigeon_311_df |>
   st_as_sf() |>                    
   filter(!st_is_empty(geometry)) |>
@@ -655,32 +672,32 @@ pigeon_sf2 <- pigeon_311_df |>
       )
     )
 
-# Join pigeon data with neighborhood data:
+## Join pigeon data with neighborhood data:
 pigeon_nta <- st_join(pigeon_sf2, nta)
 
-# Create mean and median openness record cols:
+## Create mean and median openness record cols:
 nta_stats <- pigeon_nta |>
   st_drop_geometry() |>
   group_by(nta2020) |>
-  summarise(n = n(),
-            pct_open = mean(still_open),
-            over_one = mean(one_day_open),
-            med_days = median(days_open, na.rm = TRUE),
-            median_inc_est = median(median_inc_est, na.rm = T)
-            )
+  summarise(
+    n = n(),
+    pct_open = mean(still_open),
+    over_one = mean(one_day_open),
+    med_days = median(days_open, na.rm = TRUE),
+    median_inc_est = median(median_inc_est, na.rm = T)
+    )
 
-# Re-join the neighborhood level data with spatial data and remove neighborhoods with fewer than 5 observations:
+## Re-join the neighborhood level data with spatial data and remove neighborhoods with fewer than 5 observations:
 nta_map <- nta |>
   inner_join(nta_stats, by = "nta2020") |>
   filter(n >= 5)
 
-# Calculate neighbors from shared boundaries
+## Calculate neighbors from shared boundaries
 nb_nta <- poly2nb(nta_map, queen = TRUE)
 lw_nta <- nb2listw(nb_nta, style = "W", zero.policy = TRUE)
 
-# Moran's I
+## Moran's I
 moran.test(nta_map$pct_open, lw_nta, zero.policy = TRUE)
-
 ```
 
 The Moran's I test is significant, suggesting there is correlation in the percentages of open 311 calls based on neighborhood proximity.
@@ -693,7 +710,7 @@ tmap_mode("view")
 
 nta_map$lmI <- lmoran[, "Ii"] # local Moran's I
 nta_map$lmZ <- lmoran[, "Z.Ii"] # z-scores
-# p-values corresponding to alternative greater
+## p-values corresponding to alternative greater
 nta_map$lmp <- lmoran[, "Pr(z > E(Ii))"]
 
 quad  <- as.character(attr(lmoran, "quadr")$mean)
@@ -712,16 +729,17 @@ nta_map$cluster <- factor(nta_map$cluster, levels = cluster_levels)
 p_moran <- tm_shape(nta) +
   tm_polygons(fill = "grey95", col = "white") +
   tm_shape(nta_map) +
-  tm_polygons(fill = "cluster",
-              fill.scale  = tm_scale_categorical(values = cluster_cols),
-              fill.legend = tm_legend(title = "Local Moran's I clusters")
-              ) +
+  tm_polygons(
+    fill = "cluster",
+    fill.scale  = tm_scale_categorical(values = cluster_cols),
+    fill.legend = tm_legend(title = "Local Moran's I clusters")
+    ) +
   tm_layout(legend.outside = TRUE)
 
 p_moran
 ```
 
-We see that the pigeon complaint closures are organized into three distinct clusters. The blue cluster in the bronx shows negative correlation: complaints in these neighborhoods are almost always closed. In contrast the red clusters show neighborhoods with high correlation in non-closure. These neighborhoods have high rates of 311 pigeon calls that never get closed in the system. Why could this be?
+We see that the pigeon-related complaint closures are organized into three distinct clusters. The blue cluster in the bronx shows negative correlation: complaints in these neighborhoods are almost always closed. In contrast the red clusters show neighborhoods with high correlation in non-closure. These neighborhoods have high rates of 311 pigeon calls that never get closed in the system. Why could this be?
 
 #### Plot Walkability:
 ```{r}
@@ -744,7 +762,7 @@ ggplot() +
   labs(title = "Transit Access Across NYC")
 ```
 
-### Plot Clusters on Top of Walkability
+#### Plot Clusters on Top of Walkability:
 ```{r}
 cluster_outlines <- nta_map %>%
   filter(cluster != "Not significant") |> 
@@ -756,41 +774,33 @@ ggplot() +
     data = nta_map,
     aes(fill = Percent),
     color = NA
-  ) +
+    ) +
   scale_fill_gradientn(
     name = "% of Homes Within Walking \nDistance of Public Transit",
     colors = scales::brewer_pal(palette = "YlOrRd")(9)
-  ) +
+    ) +
   geom_sf(
     data = land_boundary_sf,
     fill = NA,
     color = "grey80"
-  ) +
+    ) +
   geom_sf(
     data = cluster_outlines,
     aes(color = "Significant cluster"),
     fill = NA,
     linewidth = 0.7,
     show.legend = "line"
-  ) +
+    ) +
   scale_color_manual(
     name = NULL,
     values = c("Significant cluster" = "black")
-  ) +
+    ) +
   theme_void() +
-  labs(title = "Transit Access Across NYC",
-       subtitle = "Outlines Based on Local Moran's I Cluster")
+  labs(
+    title = "Transit Access Across NYC",
+    subtitle = "Outlines Based on Local Moran's I Cluster"
+    )
 ```
+
 The answer could be public transit. The above map shows the percentage of residents in each NYC neighborhood that can walk to public transit. The outlined regions show the clusters identified by the Local Moran's I. We see that the clusters with high rates of 311 call openness are located primarily in subway dead-zones. In contrast, the cluster with extremely low rates of openness seems to be in an are of mixed subway access in the Bronx. Some neighborhoods have extremely high subway access, while the others have very low access.
-
-
-```{r}
-pigeon_311_df |> 
-  mutate(length_open = difftime(closed_date, created_date, units = "days"),
-         closed_month = month(closed_date, label = TRUE)) |> 
-  filter(length_open > 25) |> 
-  ggplot(aes(x = closed_month)) +
-  geom_bar()
-```
-
 

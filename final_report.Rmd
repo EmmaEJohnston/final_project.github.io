@@ -21,17 +21,17 @@ We began with a number of **initial questions**:
 
 1) What are the types of pigeon-related complaints made to 311 by New York City residents?
 
-2) What are the trends in complaint type, amount, and location? 
+2) What are the trends in pigeon-related complaint type, frequency, and location? 
 
 3) Are there correlations between pigeon-related complaints and pigeon sightings in eBird? 
 
 Once we familiarized ourselves with the data, our questions **evolved**: 
 
-1) Are there areas where pigeon complaints are resolved more slowly or quickly? 
+1) Are there areas where pigeon-related complaints are resolved more slowly or quickly? 
 
 2) Do these areas correspond with income levels, based on census data?
 
-3) Was the resolution time randomly distributed across the boroughs or correlated with neighborhood? 
+3) Is the resolution time of pigeon-related complaints randomly distributed across the boroughs or correlated with neighborhood? 
 
 ## Data
 
@@ -49,25 +49,27 @@ Our pigeon-related 311 complaint data was filtered from a public database of the
 
 - complaint type 
 
+Our primary analysis used complaint data as of November 17, 2026. We also created a dashboard which utilizes the API available via the 311 data source to provide real-time, pigeon-related complaint monitoring. Data in the dashboard are current through the last website build on `r format(Sys.Date(), "%B %e, %Y")`. 
+
 2) [EOD – eBird Observation Dataset](https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e). Cornell Lab of Ornithology. 
 
 In order to examine pigeon sightings in New York City, we filtered the observation database from eBird, a citizen-science platform that allows participants to log bird sightings. We were most interested in the location of pigeon sightings, based on longitude and latitude. 
 
 3) [Income Data Tables](https://www.census.gov/topics/income-poverty/income/data/tables.html). United States Census Bureau. 
 
-To investigate how pigeon-related 311 complaints and complaint resolution related to income data, we utilized Census data. 
+To investigate how pigeon-related 311 complaints and complaint resolution related to income data, we utilized United States Census Bureau data. 
 
 4) Neighborhood bounds?
 
 5) Proximity data? 
 
-## Data Wrangling 
+### Data Wrangling 
 
 We combined our cleaned pigeon-related 311 complaint data `pigeon_311_df` with our census income data `income_df` to produce a merged dataset `pigeon_311_df`. We also loaded and processed the eBird data `pigeon_ebird_df`, which included subsetting the data by NYC boundary to focus solely on pigeon sightings within NYC. 
 
-## Exploratory analyses 
+## Exploratory Analysis 
 
-#### Trends in pigeon-related complaints 
+#### Descriptive Trends in Pigeon-Related Complaints 
 
 Our initial exploratory analyses investigated how pigeon-related 311 complaints have changed over the years, and whether the amount of complaints changes seasonally. Pigeon-related complaints have steadily  increased since 2020. This is a growing issue. Across years, complaints tend to increase throughout the summer months before peaking in August, when the heat of the city most likely exacerbates the impacts of unsanitary pigeon conditions. Complaints hit a year-low each December, when the holiday spirit warms the hearts of even the most pigeon-averse community members. 
 
@@ -84,7 +86,7 @@ knitr::opts_chunk$set(
 knitr::include_graphics("figures/complaint_trend.png") 
 ```
 
-We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024.
+We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complaints in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024.
 
 ```{r, echo=FALSE}
 knitr::opts_chunk$set(  
@@ -99,7 +101,11 @@ knitr::opts_chunk$set(
 knitr::include_graphics("figures/complaint_trend_borough.png") 
 ```
 
-### Results, summaries, and visualizations
+All but one pigeon-related complaint is of the complaint type "Unsanitary Pigeon Condition." The one other complaint type is "Trapping Pigeon."  Of "Unsanitary Pigeon Condition" complaints, the complaint detail is "Pigeon Waste" and "Pigeon Odor" for 92% and 8% of complaints, respectively. Pigeon-related complaints mostly occur at residential, commercial, or mixed residential and commercial buildings. Complaints are most common in 3+ family apartment buildings (35%). 
+
+```{r, echo = FALSE}
+readRDS("data/complaint_building_type.rds")
+```
 
 #### Geospatial Analysis 
 
@@ -208,9 +214,11 @@ knitr::opts_chunk$set(
 knitr::include_graphics("figures/sightings_income_scatter.png") 
 ```
 
-### Pigeon Resolution Analyses
+### Complaint Resolution Analysis
 
-## Additional Analyses 
+Ma: I will add descriptive tables / figures and description!
+
+## Additional Analysis 
 
 #### Local Moran's I 
 In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
@@ -229,7 +237,7 @@ The above plot demonstrates distinct visual association between low access to pu
 
 
 
-## Citations 
+## Citations -- Do we need? 
 
 https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons 
 

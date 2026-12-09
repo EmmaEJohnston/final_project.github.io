@@ -390,20 +390,21 @@ government negligence.</p>
 <ol style="list-style-type: decimal">
 <li><p>What are the types of pigeon-related complaints made to 311 by
 New York City residents?</p></li>
-<li><p>What are the trends in complaint type, amount, and
-location?</p></li>
+<li><p>What are the trends in pigeon-related complaint type, frequency,
+and location?</p></li>
 <li><p>Are there correlations between pigeon-related complaints and
 pigeon sightings in eBird?</p></li>
 </ol>
 <p>Once we familiarized ourselves with the data, our questions
 <strong>evolved</strong>:</p>
 <ol style="list-style-type: decimal">
-<li><p>Are there areas where pigeon complaints are resolved more slowly
-or quickly?</p></li>
+<li><p>Are there areas where pigeon-related complaints are resolved more
+slowly or quickly?</p></li>
 <li><p>Do these areas correspond with income levels, based on census
 data?</p></li>
-<li><p>Was the resolution time randomly distributed across the boroughs
-or correlated with neighborhood?</p></li>
+<li><p>Is the resolution time of pigeon-related complaints randomly
+distributed across the boroughs or correlated with
+neighborhood?</p></li>
 </ol>
 </div>
 <div id="data" class="section level2">
@@ -427,6 +428,11 @@ information on <strong>key variables</strong>:</p>
 building type</p></li>
 <li><p>complaint type</p></li>
 </ul>
+<p>Our primary analysis used complaint data as of November 17, 2026. We
+also created a dashboard which utilizes the API available via the 311
+data source to provide real-time, pigeon-related complaint monitoring.
+Data in the dashboard are current through the last website build on
+December 9, 2026.</p>
 <ol start="2" style="list-style-type: decimal">
 <li><a
 href="https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e">EOD
@@ -442,15 +448,15 @@ href="https://www.census.gov/topics/income-poverty/income/data/tables.html">Inco
 Data Tables</a>. United States Census Bureau.</li>
 </ol>
 <p>To investigate how pigeon-related 311 complaints and complaint
-resolution related to income data, we utilized Census data.</p>
+resolution related to income data, we utilized United States Census
+Bureau data.</p>
 <ol start="4" style="list-style-type: decimal">
 <li><p>Neighborhood bounds?</p></li>
 <li><p>Proximity data?</p></li>
 </ol>
 </div>
-</div>
-<div id="data-wrangling" class="section level2">
-<h2>Data Wrangling</h2>
+<div id="data-wrangling" class="section level3">
+<h3>Data Wrangling</h3>
 <p>We combined our cleaned pigeon-related 311 complaint data
 <code>pigeon_311_df</code> with our census income data
 <code>income_df</code> to produce a merged dataset
@@ -458,10 +464,12 @@ resolution related to income data, we utilized Census data.</p>
 <code>pigeon_ebird_df</code>, which included subsetting the data by NYC
 boundary to focus solely on pigeon sightings within NYC.</p>
 </div>
-<div id="exploratory-analyses" class="section level2">
-<h2>Exploratory analyses</h2>
-<div id="trends-in-pigeon-related-complaints" class="section level4">
-<h4>Trends in pigeon-related complaints</h4>
+</div>
+<div id="exploratory-analysis" class="section level2">
+<h2>Exploratory Analysis</h2>
+<div id="descriptive-trends-in-pigeon-related-complaints"
+class="section level4">
+<h4>Descriptive Trends in Pigeon-Related Complaints</h4>
 <p>Our initial exploratory analyses investigated how pigeon-related 311
 complaints have changed over the years, and whether the amount of
 complaints changes seasonally. Pigeon-related complaints have steadily
@@ -474,14 +482,65 @@ community members.</p>
 <p><img src="figures/complaint_trend.png" alt="" width="1500" /></p>
 <p>We see different yearly trends in the number of pigeon-related 311
 complaints across boroughs. The number of complaints between 2020 and
-2026 in the Bronx and Staten Island was stable. The number of complains
+2026 in the Bronx and Staten Island was stable. The number of complaints
 in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with
 the increase being much greater in Manhattan. The divergence in trend
 between Manhattan and Brooklyn or Queens began in 2024.</p>
 <p><img src="figures/complaint_trend_borough.png" alt="" width="80%" /></p>
+<p>All but one pigeon-related complaint is of the complaint type
+“Unsanitary Pigeon Condition.” The one other complaint type is “Trapping
+Pigeon.” Of “Unsanitary Pigeon Condition” complaints, the complaint
+detail is “Pigeon Waste” and “Pigeon Odor” for 92% and 8% of complaints,
+respectively. Pigeon-related complaints mostly occur at residential,
+commercial, or mixed residential and commercial buildings. Complaints
+are most common in 3+ family apartment buildings (35%).</p>
+<table>
+<colgroup>
+<col width="39%" />
+<col width="27%" />
+<col width="32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Building Type</th>
+<th align="left">Number of Complaints</th>
+<th align="left">Proportion of Complaints</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">3+ Family Apartment Building</td>
+<td align="left">3059</td>
+<td align="left">0.35</td>
+</tr>
+<tr class="even">
+<td align="left">Commercial Building</td>
+<td align="left">2303</td>
+<td align="left">0.27</td>
+</tr>
+<tr class="odd">
+<td align="left">1-2 Family Dwelling</td>
+<td align="left">1930</td>
+<td align="left">0.22</td>
+</tr>
+<tr class="even">
+<td align="left">3+ Family Mixed Use Building</td>
+<td align="left">1037</td>
+<td align="left">0.12</td>
+</tr>
+<tr class="odd">
+<td align="left">1-2 Family Mixed Use Building</td>
+<td align="left">307</td>
+<td align="left">0.04</td>
+</tr>
+<tr class="even">
+<td align="left">Other</td>
+<td align="left">8</td>
+<td align="left">0.00</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div id="results-summaries-and-visualizations" class="section level3">
-<h3>Results, summaries, and visualizations</h3>
 <div id="geospatial-analysis" class="section level4">
 <h4>Geospatial Analysis</h4>
 <p>We mapped the distribution of locations of pigeon-related 311
@@ -531,13 +590,13 @@ with higher household incomes are more likely to have an eBird account
 and participate in birding.</p>
 <p><img src="figures/sightings_income_scatter.png" alt="" width="80%" /></p>
 </div>
+<div id="complaint-resolution-analysis" class="section level3">
+<h3>Complaint Resolution Analysis</h3>
+<p>Ma: I will add descriptive tables / figures and description!</p>
 </div>
-<div id="pigeon-resolution-analyses" class="section level3">
-<h3>Pigeon Resolution Analyses</h3>
 </div>
-</div>
-<div id="additional-analyses" class="section level2">
-<h2>Additional Analyses</h2>
+<div id="additional-analysis" class="section level2">
+<h2>Additional Analysis</h2>
 <div id="local-morans-i" class="section level4">
 <h4>Local Moran’s I</h4>
 <p>In exploratory analyses, we noticed a significant number of 311 calls
@@ -589,8 +648,8 @@ inferential claims from these data.</p>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
 </div>
-<div id="citations" class="section level2">
-<h2>Citations</h2>
+<div id="citations-do-we-need" class="section level2">
+<h2>Citations – Do we need?</h2>
 <p><a
 href="https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons"
 class="uri">https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons</a></p>
