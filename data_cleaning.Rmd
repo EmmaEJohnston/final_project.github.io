@@ -340,7 +340,7 @@ ggsave("figures/sighting_location_map.png")
 sighting_location_map
 ```
 
-Pigeon E-Bird sightings where most abundant in Manahattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with E-Bird susbcriptions. 
+Pigeon eBird sightings were most abundant in Manhattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird susbcriptions. 
 
 
 ```{r}
@@ -368,7 +368,7 @@ income_map
 ```
 Median Annual Household Income is highest in lower to middle Manhattan as well and northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
 
-#### Spatial visualization of number of complaints and E-Bird sightings per census tract: 
+#### Spatial visualization of number of complaints and eBird sightings per census tract: 
 ```{r}
 #Converting to the same CRS
 land_boundary_sf_2263 = 
@@ -446,7 +446,7 @@ ggplot() +
     color = "grey80"
     ) +
   theme_void() +
-  labs(title = "Number of E-Bird Pigeon Sightings \nby Census Tract")
+  labs(title = "Number of eBird Pigeon Sightings \nby Census Tract")
 
 comp_concentration_map =
 complaints_census_tract_map+sightings_census_tract_map 
@@ -460,9 +460,9 @@ ggsave("figures/compare_concentrations_map.png",
 comp_concentration_map
 ```
 
-Census tracts containing only parks were removed from this analysis. The number of pigeon related complains are highest in census tracts in the upper west side and the upper east side in Manhattan. The census tracts with the greatest number of E-Bird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. 
+Census tracts containing only parks were removed from this analysis. The number of pigeon related complains are highest in census tracts in the upper west side and the upper east side in Manhattan. The census tracts with the greatest number of eBird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. 
 
-#### Are there correlations between where pigeon sightings are reported on E-Bird and where people file pigeon complaints?
+#### Are there correlations between where pigeon sightings are reported on eBird and where people file pigeon complaints?
 ```{r}
 pigeon_counts_census_tract =
   income_df_2263 |> 
@@ -493,6 +493,8 @@ complaints_by_sightings =
   theme_minimal()
 
 ggsave("figures/complaints_sightings_scatter.png")
+
+complaints_by_sightings
 ```
 
 The scatter plot highlights little to no relationship between pigeon complaints and pigeon sightings. 
@@ -517,7 +519,7 @@ income_by_complaints =
   
 ggsave("figures/complaints_income_scatter.png")
 
-complaints_by_sightings
+income_by_complaints
 ```
 
 The scatter plot does not highlight an obvious correlation between income and pigeon complaints. 
@@ -534,7 +536,7 @@ income_by_sightings =
   scale_y_continuous(transform = "log1p", 
                      breaks = c(0, 1, 10, 100))+
   labs(
-    title    = "Pigeon eBrid Sightings and Median Income \nby Census Tract",
+    title    = "Pigeon eBird Sightings and Median Income \nby Census Tract",
     x        = "Median Annual Household Income ($)",
     y        = "Number Sightings"
     ) +
@@ -547,7 +549,6 @@ income_by_sightings
 ```
 
 The scatter plot highlights a slight postive relationship between pigeon sightings and median annual household income, especially in census tracts with a median annual household income above $150,000. 
-
 
 ### Complaint Resolution Analysis:
 
