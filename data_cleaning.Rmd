@@ -238,7 +238,7 @@ ggsave("figures/complaint_trend_borough.png")
 complaints_yearly_trend_borough
 ```
 
-We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
+We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being greatest in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
 
 #### Type and details of complaints: 
 ```{r}
@@ -286,7 +286,7 @@ saveRDS(complaint_building_type, "data/complaint_building_type.rds")
 complaint_building_type
 ```
 
-Pigeon-related complaints mostly occur at residential, commercial, or mixed residential and commercial buildings. Complaints are most common in 3+ family apartment buildings (35%). 
+Pigeon-related complaints mostly originate at a residential, commercial, or mixed-use building. Complaints are most common in 3+ family apartment buildings (35%). 
 
 ### Geospatial Analysis:
 
@@ -594,7 +594,8 @@ resolve_statistics <- pigeon_311_df %>%
     median_val = median(length_open, na.rm = TRUE)
     )
 
-pigeon_311_df |> 
+complaint_resolution <- 
+  pigeon_311_df |> 
   mutate(
     length_open = if_else(
       length_open > as.difftime(100, units = "days"),
@@ -624,12 +625,17 @@ pigeon_311_df |>
       ),
     vjust = 1.5, hjust = -0.1
     )
+
+ggsave("figures/complaint_resolution.png")
+
+complaint_resolution
 ```
 
-At least half of pigeon-related complaints are resolved on the day of the complaint. The average time to resolution of complaints is 4.9 days.  
+At least half of pigeon-related complaints were resolved on the day of the complaint. The average time to resolution of complaints is 4.9 days.  
 
 ```{r}
-pigeon_311_df %>%
+complaint_resolution_borough <-
+  pigeon_311_df %>%
   group_by(borough) |> 
   summarise(
     mean_val = mean(length_open, na.rm = TRUE),
@@ -640,9 +646,13 @@ pigeon_311_df %>%
     col.names = c("Borough", "Mean", "Median"),
     align = "lll"
     )
+
+saveRDS(complaint_resolution_borough, "data/complaint_resolution_borough.rds")
+
+complaint_resolution_borough
 ```
 
-At least half of pigeon-related complaints are resolved on the day of the complaint, irrespective of borough. The average time to resolution of complaints varies by borough, ranging from 2.6 days in Manhattan to 8.1 days in Queens.
+Irrespective of borough, at least half of pigeon-related complaints are resolved on the day of the complaint. The average time to resolution of complaints varies by borough, ranging from 2.6 days in Manhattan to 8.1 days in Queens.
 
 #### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
 ```{r}

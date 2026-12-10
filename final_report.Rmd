@@ -69,11 +69,11 @@ We combined our cleaned pigeon-related 311 complaint data `pigeon_311_df` with o
 
 ## Exploratory Analysis 
 
-#### Descriptive Trends in Pigeon-Related Complaints 
+### Descriptive Trends
 
 Our initial exploratory analyses investigated how pigeon-related 311 complaints have changed over the years, and whether the amount of complaints changes seasonally. Pigeon-related complaints have steadily  increased since 2020. This is a growing issue. Across years, complaints tend to increase throughout the summer months before peaking in August, when the heat of the city most likely exacerbates the impacts of unsanitary pigeon conditions. Complaints hit a year-low each December, when the holiday spirit warms the hearts of even the most pigeon-averse community members. 
 
-```{r, echo=FALSE}
+```{r, echo = FALSE}
 knitr::opts_chunk$set(  
   collapse = TRUE,   
   fig.width = 10,
@@ -86,141 +86,79 @@ knitr::opts_chunk$set(
 knitr::include_graphics("figures/complaint_trend.png") 
 ```
 
-We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complaints in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being much greater in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024.
+We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complaints in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being greatest in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024.
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "90%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/complaint_trend_borough.png") 
 ```
 
-All but one pigeon-related complaint is of the complaint type "Unsanitary Pigeon Condition." The one other complaint type is "Trapping Pigeon."  Of "Unsanitary Pigeon Condition" complaints, the complaint detail is "Pigeon Waste" and "Pigeon Odor" for 92% and 8% of complaints, respectively. Pigeon-related complaints mostly occur at residential, commercial, or mixed residential and commercial buildings. Complaints are most common in 3+ family apartment buildings (35%). 
+All but one pigeon-related complaint is of the complaint type "Unsanitary Pigeon Condition." The one other complaint type is "Trapping Pigeon."  Of "Unsanitary Pigeon Condition" complaints, the complaint detail is "Pigeon Waste" and "Pigeon Odor" for 92% and 8% of complaints, respectively. Pigeon-related complaints mostly originate at a residential, commercial, or mixed-use building. Complaints are most common in 3+ family apartment buildings (35%). 
 
 ```{r, echo = FALSE}
 readRDS("data/complaint_building_type.rds")
 ```
 
-#### Geospatial Analysis 
+### Geospatial Analysis 
 
 We mapped the distribution of locations of pigeon-related 311 complaints across the city. Complaints are most concentrated in the Upper West Side, Upper East Side, and Lower East Side in Manhattan. There also appears to be a cluster of complaints east of Flushing Meadows Corona Park. The city prohibits 311 complaints about pigeon droppings in public parks, which explains why there are few complaints within Central Park and Prospect Park (but perhaps a larger number in the adjacent neighborhoods). 
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/complaint_location_map.png") 
 ```
 
 We then investigated the locations of pigeon eBird sightings were most abundant in Manahattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird subscriptions. 
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/sighting_location_map.png") 
 ```
 
 Finally, we mapped income distribution using census data in New York City. Median Annual Household Income is highest in lower to middle Manhattan as well and Northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/income_map.png") 
 ```
 
 We next analyzed the number of pigeon-related complaints and the number of eBird sightings by census tract. The number of pigeon-related complaints are highest in census tracts in the Upper West Side and the Upper East Side in Manhattan. The census tracts with the greatest number of eBird pigeon sightings were areas with lots of green space like Randall's Island and Jamaica Bay Wildlife Refuge. Census tracts containing only parks were removed from this analysis.
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/compare_concentrations_map.png") 
 ```
 
 To investigate any potential correlation between where pigeon sightings were reported on eBird and where people file pigeon complaints, we made a scatter plot. We saw little to no relationship between number of pigeon complaints and eBird pigeon sightings. 
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/complaints_sightings_scatter.png") 
 ```
 
 We used a second scatter plot to investigate correlations between location of pigeon-related 311 complaints and median annual household income. We found no relationship between income and pigeon complaints.
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/complaints_income_scatter.png") 
 ```
 
 Finally, we wanted to use a scatter plot to investigate eBird pigeon sightings and median annual household income. The scatter plot highlights a slight positive relationship between pigeon sightings and median annual household income, especially in census tracts with a median annual household income above $150,000. This may mean that areas with higher household incomes are more likely to have an eBird account and participate in birding. 
 
-```{r, echo=FALSE}
-knitr::opts_chunk$set(  
-  collapse = TRUE,   
-  fig.width = 10,
-  fig.asp = 0.6,       
-  out.width = "80%",   
-  fig.retina = 2,     
-  dpi = 300
-  ) 
-
+```{r, echo = FALSE}
 knitr::include_graphics("figures/sightings_income_scatter.png") 
 ```
 
 ### Complaint Resolution Analysis
 
-Ma: I will add descriptive tables / figures and description!
+Of the 8644 pigeon-related complaints, 8197 (95%) are resolved and 447 (5%) are unresolved. At least half of complaints were resolved on the day of the complaint. The average time to resolution of complaints is 4.9 days.  
 
-## Additional Analysis 
+```{r, echo = FALSE}
+knitr::include_graphics("figures/complaint_resolution.png") 
+```
 
-#### Local Moran's I 
+Irrespective of borough, at least half of pigeon-related complaints were resolved on the day of the complaint. The average time to resolution of complaints varies by borough, ranging from 2.6 days in Manhattan to 8.1 days in Queens.
+
+```{r, echo = FALSE}
+readRDS("data/complaint_resolution_borough.rds")
+```
+
+## Additional Analysis
+
+### Local Moran's I  
 In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
 
 We first grouped the data according to nta neighborhood tract and calculated the proportion of 311 calls never closed in each neighborhood. While most calls get closed eventually, we operated under the assumption that our data capture a random snapshot of non-closure patterns in the city across time, making the proportion of closed calls in each neighborhood representative of that neighborhood's average. Local Moran's I tests whether neighborhoods which share a border have similarly high or similarly low levels of call openness. A significant test indicates non-randomness in closure rates across the map. Global Moran's I indicated significant positive spatial autocorrelation in the percentage of closed complains, I = 0.102, $\mathbb{E}[I] = -0.005$ , z = 2.1615, p < .01533 (queen contiguity, row-standardized weights, n = 193). This finding suggests that there is non-random variation in the pattern on non-closure rates across nyc.
@@ -231,13 +169,12 @@ The above plot demonstrates distinct visual association between low access to pu
 
 ## Discussion 
 
+We were curious to investigate the issues pigeons cause in the lives of New Yorkers. We found that pigeon-related complaints have steadily increased since 2020. Interestingly, the number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable, whereas the number of complaints in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being greatest in Manhattan. Most complaints (1) were of the type "Unsanitary Pigeon Condition" with the corresponding detail "Pigeon Waste," and (2) originated at a residential, commercial, or mixed-use building. Together, our descriptive findings suggest the issues pigeons cause in the lives of New Yorkers is growing, waste-driven, and related to geography. 
 
+Our geospatial analysis revealed... [Jonathan]
 
+[Some concluding sentence!]
 
+## Citations 
 
-
-
-## Citations -- Do we need? 
-
-https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons 
-
+NYC Parks. NYC’s Most Iconic Residents: Pigeons. https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons.

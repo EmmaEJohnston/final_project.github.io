@@ -467,9 +467,8 @@ boundary to focus solely on pigeon sightings within NYC.</p>
 </div>
 <div id="exploratory-analysis" class="section level2">
 <h2>Exploratory Analysis</h2>
-<div id="descriptive-trends-in-pigeon-related-complaints"
-class="section level4">
-<h4>Descriptive Trends in Pigeon-Related Complaints</h4>
+<div id="descriptive-trends" class="section level3">
+<h3>Descriptive Trends</h3>
 <p>Our initial exploratory analyses investigated how pigeon-related 311
 complaints have changed over the years, and whether the amount of
 complaints changes seasonally. Pigeon-related complaints have steadily
@@ -484,16 +483,16 @@ community members.</p>
 complaints across boroughs. The number of complaints between 2020 and
 2026 in the Bronx and Staten Island was stable. The number of complaints
 in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with
-the increase being much greater in Manhattan. The divergence in trend
+the increase being greatest in Manhattan. The divergence in trend
 between Manhattan and Brooklyn or Queens began in 2024.</p>
 <p><img src="figures/complaint_trend_borough.png" alt="" width="80%" /></p>
 <p>All but one pigeon-related complaint is of the complaint type
 “Unsanitary Pigeon Condition.” The one other complaint type is “Trapping
 Pigeon.” Of “Unsanitary Pigeon Condition” complaints, the complaint
 detail is “Pigeon Waste” and “Pigeon Odor” for 92% and 8% of complaints,
-respectively. Pigeon-related complaints mostly occur at residential,
-commercial, or mixed residential and commercial buildings. Complaints
-are most common in 3+ family apartment buildings (35%).</p>
+respectively. Pigeon-related complaints mostly originate at a
+residential, commercial, or mixed-use building. Complaints are most
+common in 3+ family apartment buildings (35%).</p>
 <table>
 <colgroup>
 <col width="39%" />
@@ -541,8 +540,8 @@ are most common in 3+ family apartment buildings (35%).</p>
 </tbody>
 </table>
 </div>
-<div id="geospatial-analysis" class="section level4">
-<h4>Geospatial Analysis</h4>
+<div id="geospatial-analysis" class="section level3">
+<h3>Geospatial Analysis</h3>
 <p>We mapped the distribution of locations of pigeon-related 311
 complaints across the city. Complaints are most concentrated in the
 Upper West Side, Upper East Side, and Lower East Side in Manhattan.
@@ -551,7 +550,7 @@ Meadows Corona Park. The city prohibits 311 complaints about pigeon
 droppings in public parks, which explains why there are few complaints
 within Central Park and Prospect Park (but perhaps a larger number in
 the adjacent neighborhoods).</p>
-<p><img src="figures/complaint_location_map.png" alt="" width="90%" /></p>
+<p><img src="figures/complaint_location_map.png" alt="" width="80%" /></p>
 <p>We then investigated the locations of pigeon eBird sightings were
 most abundant in Manahattan and Northwestern Brooklyn. Central Park and
 Prospect Park have very high concentrations of pigeon sightings, likely
@@ -592,13 +591,57 @@ and participate in birding.</p>
 </div>
 <div id="complaint-resolution-analysis" class="section level3">
 <h3>Complaint Resolution Analysis</h3>
-<p>Ma: I will add descriptive tables / figures and description!</p>
+<p>Of the 8644 pigeon-related complaints, 8197 (95%) are resolved and
+447 (5%) are unresolved. At least half of complaints were resolved on
+the day of the complaint. The average time to resolution of complaints
+is 4.9 days.</p>
+<p><img src="figures/complaint_resolution.png" alt="" width="80%" /></p>
+<p>Irrespective of borough, at least half of pigeon-related complaints
+were resolved on the day of the complaint. The average time to
+resolution of complaints varies by borough, ranging from 2.6 days in
+Manhattan to 8.1 days in Queens.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Borough</th>
+<th align="left">Mean</th>
+<th align="left">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="left">3.52 days</td>
+<td align="left">0 days</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn</td>
+<td align="left">5.31 days</td>
+<td align="left">0 days</td>
+</tr>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="left">2.60 days</td>
+<td align="left">0 days</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="left">8.11 days</td>
+<td align="left">0 days</td>
+</tr>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="left">5.44 days</td>
+<td align="left">0 days</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div id="additional-analysis" class="section level2">
 <h2>Additional Analysis</h2>
-<div id="local-morans-i" class="section level4">
-<h4>Local Moran’s I</h4>
+<div id="local-morans-i" class="section level3">
+<h3>Local Moran’s I</h3>
 <p>In exploratory analyses, we noticed a significant number of 311 calls
 which were never closed or took a very long time to close. We feared
 that the patterns on non-closure could be non-uniform across the city,
@@ -647,12 +690,25 @@ inferential claims from these data.</p>
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
+<p>We were curious to investigate the issues pigeons cause in the lives
+of New Yorkers. We found that pigeon-related complaints have steadily
+increased since 2020. Interestingly, the number of complaints between
+2020 and 2026 in the Bronx and Staten Island was stable, whereas the
+number of complaints in Brooklyn, Manhattan, and Queens increased
+between 2020 and 2026, with the increase being greatest in Manhattan.
+Most complaints (1) were of the type “Unsanitary Pigeon Condition” with
+the corresponding detail “Pigeon Waste,” and (2) originated at a
+residential, commercial, or mixed-use building. Together, our
+descriptive findings suggest the issues pigeons cause in the lives of
+New Yorkers is growing, waste-driven, and related to geography.</p>
+<p>Our geospatial analysis revealed… [Jonathan]</p>
+<p>[Some concluding sentence!]</p>
 </div>
-<div id="citations-do-we-need" class="section level2">
-<h2>Citations – Do we need?</h2>
-<p><a
+<div id="citations" class="section level2">
+<h2>Citations</h2>
+<p>NYC Parks. NYC’s Most Iconic Residents: Pigeons. <a
 href="https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons"
-class="uri">https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons</a></p>
+class="uri">https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons</a>.</p>
 </div>
 
 

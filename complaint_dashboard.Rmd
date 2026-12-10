@@ -1,5 +1,5 @@
 ---
-title: "Real-Time Monitoring of 311 Pigeon-Related Complaints"
+title: "Real-Time Monitoring (Last Updated: `r format(Sys.time(), '%B %d, %Y %H:%M:%S')`)"
 output: 
   flexdashboard::flex_dashboard:
     navbar:
