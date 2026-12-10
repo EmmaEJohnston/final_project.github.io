@@ -9,7 +9,6 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman (mjh2289), Emma Johnston (eej2124)" />
 
 
 <title>311, What’s Your Emergency? Pigeons.</title>
@@ -342,7 +341,7 @@ div.tocify {
   </a>
 </li>
 <li>
-  <a href="https://github.com/EmmaEJohnston/final_project">
+  <a href="https://github.com/EmmaEJohnston/final_project.github.io.git">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -357,8 +356,6 @@ div.tocify {
 
 
 <h1 class="title toc-ignore">311, What’s Your Emergency? Pigeons.</h1>
-<h4 class="author">Giuliana Motta (gem2176), Jonathan Morris (jsm2298),
-Max Hyman (mjh2289), Emma Johnston (eej2124)</h4>
 
 </div>
 
@@ -411,7 +408,7 @@ neighborhood?</p></li>
 <h2>Data</h2>
 <div id="data-sources-collection-and-cleaning" class="section level3">
 <h3>Data Sources, Collection, and Cleaning</h3>
-<p>This analysis incorporated data from <strong>three
+<p>This analysis incorporated data from <strong>four
 sources</strong>:</p>
 <ol style="list-style-type: decimal">
 <li><a
@@ -420,14 +417,7 @@ Pigeon Complaint Data</a>. NYC Open Data.</li>
 </ol>
 <p>Our pigeon-related 311 complaint data was filtered from a public
 database of the 311 calls made each day across the city. This included
-data collected between 2020 - 2026. Each unique report included
-information on <strong>key variables</strong>:</p>
-<ul>
-<li><p>the date and time of complaint creation and resolution</p></li>
-<li><p>complaint location, including latitude, longitude, borough, and
-building type</p></li>
-<li><p>complaint type</p></li>
-</ul>
+data collected between 2020 - 2026.</p>
 <p>Our primary analysis used complaint data as of November 17, 2026. We
 also created a dashboard which utilizes the API available via the 311
 data source to provide real-time, pigeon-related complaint monitoring.
@@ -451,18 +441,54 @@ Data Tables</a>. United States Census Bureau.</li>
 resolution related to income data, we utilized United States Census
 Bureau data.</p>
 <ol start="4" style="list-style-type: decimal">
-<li><p>Neighborhood bounds?</p></li>
-<li><p>Proximity data?</p></li>
+<li>NYC Accessibility Data</li>
 </ol>
 </div>
 <div id="data-wrangling" class="section level3">
 <h3>Data Wrangling</h3>
-<p>We combined our cleaned pigeon-related 311 complaint data
+<p>We combined our cleaned 311 pigeon-related complaint data
 <code>pigeon_311_df</code> with our census income data
 <code>income_df</code> to produce a merged dataset
 <code>pigeon_311_df</code>. We also loaded and processed the eBird data
 <code>pigeon_ebird_df</code>, which included subsetting the data by NYC
 boundary to focus solely on pigeon sightings within NYC.</p>
+<p>Our final <code>pigeon_311_df</code> dataset included a number of
+<strong>key variables</strong>:</p>
+<ul>
+<li><p><code>unique_key</code> the identifier of each unique report made
+to 311 regarding pigeons</p></li>
+<li><p><code>created_date</code> the date the report was made to
+311</p></li>
+<li><p><code>closed_date</code> the date that 311 marked the report as
+resolved</p></li>
+<li><p><code>length_open</code> the amount of time the report was
+open</p></li>
+<li><p><code>status</code> whether the report is currently resolved or
+in progress</p></li>
+<li><p><code>location</code> the point location where the report was
+made</p></li>
+<li><p><code>latitude</code> the latitude of the reporting
+location</p></li>
+<li><p><code>longitude</code> the longitude of the reporting
+location</p></li>
+<li><p><code>incident_zip</code> the zip code the report was made
+in</p></li>
+<li><p><code>borough</code> the borough the report was made in</p></li>
+<li><p><code>location_type</code> the type of building involved in the
+report, including <code>1-2 Family Dwelling</code>,
+<code>3+ Family Apartment Building</code>,
+<code>Commercial Building</code>,
+<code>1-2 Family Mixed Use Building</code>, and
+<code>3+ Family Mixed Use Building</code></p></li>
+<li><p><code>complaint_type</code> the type of complaint made, either
+<code>Unsanitary Pigeon Condition</code> or
+<code>Trapping Pigeon</code></p></li>
+<li><p><code>complaint_descriptor</code> the detailed descriptor of the
+complaint, either <code>Pigeon Odor</code> or
+<code>Pigeon Waste</code></p></li>
+<li><p><code>resolution_description</code> any additional details
+regarding the resolution of the report</p></li>
+</ul>
 </div>
 </div>
 <div id="exploratory-analysis" class="section level2">

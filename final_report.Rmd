@@ -1,6 +1,5 @@
 ---
 title: "311, What's Your Emergency? Pigeons."
-author: "Giuliana Motta (gem2176), Jonathan Morris (jsm2298), Max Hyman (mjh2289), Emma Johnston (eej2124)"
 output: 
   html_document:
     toc: true
@@ -37,17 +36,11 @@ Once we familiarized ourselves with the data, our questions **evolved**:
 
 ### Data Sources, Collection, and Cleaning 
 
-This analysis incorporated data from **three sources**: 
+This analysis incorporated data from **four sources**: 
 
 1) [311 Pigeon Complaint Data](https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data). NYC Open Data. 
 
-Our pigeon-related 311 complaint data was filtered from a public database of the 311 calls made each day across the city. This included data collected between 2020 - 2026. Each unique report included information on **key variables**:
-
-- the date and time of complaint creation and resolution
-
-- complaint location, including latitude, longitude, borough, and building type
-
-- complaint type 
+Our pigeon-related 311 complaint data was filtered from a public database of the 311 calls made each day across the city. This included data collected between 2020 - 2026. 
 
 Our primary analysis used complaint data as of November 17, 2026. We also created a dashboard which utilizes the API available via the 311 data source to provide real-time, pigeon-related complaint monitoring. Data in the dashboard are current through the last website build on `r format(Sys.Date(), "%B %e, %Y")`. 
 
@@ -59,19 +52,47 @@ In order to examine pigeon sightings in New York City, we filtered the observati
 
 To investigate how pigeon-related 311 complaints and complaint resolution related to income data, we utilized United States Census Bureau data. 
 
-4) Neighborhood bounds?
-
-5) Proximity data? 
+4) NYC Accessibility Data
 
 ### Data Wrangling 
 
-We combined our cleaned pigeon-related 311 complaint data `pigeon_311_df` with our census income data `income_df` to produce a merged dataset `pigeon_311_df`. We also loaded and processed the eBird data `pigeon_ebird_df`, which included subsetting the data by NYC boundary to focus solely on pigeon sightings within NYC. 
+We combined our cleaned 311 pigeon-related complaint data `pigeon_311_df` with our census income data `income_df` to produce a merged dataset `pigeon_311_df`. We also loaded and processed the eBird data `pigeon_ebird_df`, which included subsetting the data by NYC boundary to focus solely on pigeon sightings within NYC. 
+
+Our final `pigeon_311_df` dataset included a number of **key variables**:
+
+- `unique_key` the identifier of each unique report made to 311 regarding pigeons 
+
+- `created_date` the date the report was made to 311
+
+- `closed_date` the date that 311 marked the report as resolved 
+
+- `length_open` the amount of time the report was open 
+
+- `status` whether the report is currently resolved or in progress 
+
+- `location` the point location where the report was made 
+
+- `latitude` the latitude of the reporting location
+
+- `longitude` the longitude of the reporting location
+
+- `incident_zip` the zip code the report was made in
+
+- `borough` the borough the report was made in 
+
+- `location_type` the type of building involved in the report, including `1-2 Family Dwelling`, `3+ Family Apartment Building`, `Commercial Building`, `1-2 Family Mixed Use Building`, and `3+ Family Mixed Use Building` 
+
+- `complaint_type` the type of complaint made, either `Unsanitary Pigeon Condition` or `Trapping Pigeon` 
+
+- `complaint_descriptor` the detailed descriptor of the complaint, either `Pigeon Odor` or `Pigeon Waste` 
+
+- `resolution_description` any additional details regarding the resolution of the report 
 
 ## Exploratory Analysis 
 
 ### Descriptive Trends
 
-Our initial exploratory analyses investigated how pigeon-related 311 complaints have changed over the years, and whether the amount of complaints changes seasonally. Pigeon-related complaints have steadily  increased since 2020. This is a growing issue. Across years, complaints tend to increase throughout the summer months before peaking in August, when the heat of the city most likely exacerbates the impacts of unsanitary pigeon conditions. Complaints hit a year-low each December, when the holiday spirit warms the hearts of even the most pigeon-averse community members. 
+Our initial exploratory analyses investigated how pigeon-related 311 complaints have changed over the years, and whether the amount of complaints changes seasonally. Pigeon-related complaints have steadily increased since 2020. This is a growing issue. Across years, complaints tend to increase throughout the summer months before peaking in August, when the heat of the city most likely exacerbates the impacts of unsanitary pigeon conditions. Complaints hit a year-low each December, when the holiday spirit warms the hearts of even the most pigeon-averse community members. 
 
 ```{r, echo = FALSE}
 knitr::opts_chunk$set(  
