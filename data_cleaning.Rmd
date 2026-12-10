@@ -4,6 +4,23 @@ output:
   html_document:
     toc: true
     toc_float: true
+    theme:
+      version: 4
+      bootswatch: flatly
+      bg: "#FFFFFF"
+      fg: "#000000"
+      primary: "#FFC72C"
+      secondary: "#000000"
+      base_font:
+        google: "Inter"
+      heading_font:
+        google: "Oswald"
+      headings-color: "#000000"
+      headings-font-weight: 700
+      link-color: "#8A6400"
+      link-hover-color: "#000000"
+      enable-rounded: false
+      font-size-base: 1.05rem
 ---
 
 #### Load packages:
