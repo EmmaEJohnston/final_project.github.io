@@ -23,7 +23,7 @@ output:
       font-size-base: 1.05rem
 ---
 
-#### Load packages:
+#### Load packages
 ```{r, warning = FALSE, message = FALSE}
 library(tidyverse)
 library(tidycensus)
@@ -37,7 +37,7 @@ library(mapview)
 library(tmap)
 ```
 
-#### Set global plotting options:
+#### Set global plotting options
 ```{r}
 knitr::opts_chunk$set(  
   collapse = TRUE,   
@@ -49,9 +49,9 @@ knitr::opts_chunk$set(
   ) 
 ```
 
-## Data Import and Processing:
+## Data Import and Processing
 
-#### Load and process 311 data:
+#### Load and process 311 data
 ```{r, warning = FALSE, message = FALSE}
 pigeon_311_df = read_csv("data/contains_'Pigeon'_20261117.csv") |> 
   janitor::clean_names() |> 
@@ -108,7 +108,7 @@ pigeon_311_df = read_csv("data/contains_'Pigeon'_20261117.csv") |>
     ) 
 ```
 
-#### Import income data:
+#### Import income data
 ```{r, message = FALSE}
 ## Intialize API key if necessary. Otherwise, keep line commented out:
 ## census_api_key("f8e602dfbaa32070e224824940f2b356d38db646", overwrite = TRUE, install = TRUE)
@@ -129,7 +129,7 @@ income_df =
   select(geoid, geometry, estimate, moe)
 ```
 
-#### Merge income data with the 311 data:
+#### Merge income data with the 311 data
 ```{r}
 ## Make a list of sf data:
 pigeon_311_sf = pigeon_311_df |> 
@@ -147,7 +147,7 @@ pigeon_311_df = pigeon_311_df |>
   rename(median_inc_est = estimate, median_inc_moe = moe)
 ```
 
-#### Add eBird data:
+#### Add eBird data
 ```{r, message = FALSE}
 ## Load and process eBird data:
 pigeon_ebird_df = read_csv("data/ebird.csv.zip") |> 
@@ -172,11 +172,11 @@ pigeon_ebird_df <- st_join(pigeon_ebird_df, nyc, left = FALSE)
 
 Data are imported and tidied. `pigeon_311_df` is the 311 dataset. `pigeon_ebird_df` is the eBird dataset. 
 
-## Analyses:
+## Analyses
 
-### Exploratory Data Analysis: 
+### Exploratory Data Analysis 
 
-#### Yearly and seasonal trends in the number of complaints:
+#### Yearly and seasonal trends in the number of complaints
 ```{r}
 complaints_yearly_trend = 
   pigeon_311_df |> 
@@ -224,7 +224,7 @@ complaint_trend
 
 Pigeon-related 311 complaints are a growing issues in New York City. Since 2020, there has been a steady increase in the number of complaints submitted. Across years, the number of 311 pigeon-related complaints peaks during summer in July before reaching a low point in December. 
 
-#### Yearly trends in the number of complaints by borough:
+#### Yearly trends in the number of complaints by borough
 ```{r, message = FALSE}
 complaints_yearly_trend_borough = 
   pigeon_311_df |> 
@@ -257,7 +257,7 @@ complaints_yearly_trend_borough
 
 We see different yearly trends in the number of pigeon-related 311 complaints across boroughs. The number of complaints between 2020 and 2026 in the Bronx and Staten Island was stable. The number of complains in Brooklyn, Manhattan, and Queens increased between 2020 and 2026, with the increase being greatest in Manhattan. The divergence in trend between Manhattan and Brooklyn or Queens began in 2024. 
 
-#### Type and details of complaints: 
+#### Type and details of complaints 
 ```{r}
 pigeon_311_df |> 
   count(complaint_type, name = "n_complaints") |> 
@@ -285,7 +285,7 @@ pigeon_311_df |>
 
 Of "Unsanitary Pigeon Condition" complaints, the complaint detail is "Pigeon Waste" and "Pigeon Odor" for 92% and 8% of complaints, respectively.  
 
-#### Number of complaints by building type:
+#### Number of complaints by building type
 ```{r}
 complaint_building_type <-
   pigeon_311_df |> 
@@ -305,9 +305,9 @@ complaint_building_type
 
 Pigeon-related complaints mostly originate at a residential, commercial, or mixed-use building. Complaints are most common in 3+ family apartment buildings (35%). 
 
-### Geospatial Analysis:
+### Geospatial Analysis
 
-#### Spatial visualization of complaints, eBird sightings, and median household income:
+#### Spatial visualization of complaints, eBird sightings, and median household income
 ```{r, message = FALSE, warning = FALSE}
 ## Make census tract baselayer
 land_boundary_sf =
@@ -364,6 +364,7 @@ sighting_location_map
 ```
 
 Pigeon eBird sightings were most abundant in Manhattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird susbcriptions. 
+
 ```{r}
 ## Income visualization
 income_map =
@@ -391,7 +392,7 @@ income_map
 
 Median Annual Household Income is highest in lower to middle Manhattan as well and northwestern Brooklyn. It is lowest in the South Bronx, with many census tracts having a median household income below $50,000. 
 
-#### Spatial visualization of number of complaints and eBird sightings per census tract: 
+#### Spatial visualization of number of complaints and eBird sightings per census tract 
 ```{r}
 ## Converting to the same CRS
 land_boundary_sf_2263 = 
@@ -579,7 +580,7 @@ income_by_sightings
 
 The scatter plot highlights a slight postive relationship between pigeon sightings and median annual household income, especially in census tracts with a median annual household income above $150,000. 
 
-### Complaint Resolution Analysis:
+### Complaint Resolution Analysis
 
 #### How many 311 pigeon-related complaints are resolved versus unresolved? 
 ```{r}
@@ -671,7 +672,7 @@ complaint_resolution_borough
 
 Irrespective of borough, at least half of pigeon-related complaints are resolved on the day of the complaint. The average time to resolution of complaints varies by borough, ranging from 2.6 days in Manhattan to 8.1 days in Queens.
 
-#### Use Local Moran's I to test whether time to complaint closure is randomly dispersed:
+#### Use Local Moran's I to test whether time to complaint closure is randomly dispersed
 ```{r}
 ## Load neighborhood bounds:
 nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojson?accessType=DOWNLOAD") |>
@@ -729,7 +730,7 @@ moran.test(nta_map$pct_open, lw_nta, zero.policy = TRUE)
 
 The Moran's I test is significant, suggesting there is correlation in the percentages of open 311 calls based on neighborhood proximity.
 
-#### Examine specific local data:
+#### Examine specific local data
 ```{r}
 lmoran <- localmoran(nta_map$pct_open, lw_nta, alternative = "greater")
 
@@ -768,7 +769,7 @@ p_moran
 
 We see that the pigeon-related complaint closures are organized into three distinct clusters. The blue cluster in the bronx shows negative correlation: complaints in these neighborhoods are almost always closed. In contrast the red clusters show neighborhoods with high correlation in non-closure. These neighborhoods have high rates of 311 pigeon calls that never get closed in the system. Why could this be?
 
-#### Plot Walkability:
+#### Plot Walkability
 ```{r}
 ggplot() +
   geom_sf(
@@ -789,7 +790,7 @@ ggplot() +
   labs(title = "Transit Access Across NYC")
 ```
 
-#### Plot Clusters on Top of Walkability:
+#### Plot Clusters on Top of Walkability
 ```{r}
 cluster_outlines <- nta_map %>%
   filter(cluster != "Not significant") |> 
