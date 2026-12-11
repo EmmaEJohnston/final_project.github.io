@@ -1,5 +1,5 @@
 ---
-title: "311, What's Your Emergency? Pigeons."
+title: "Report on Pigeon-Related 311 Complaints"
 output: 
   html_document:
     toc: true
@@ -17,6 +17,12 @@ output:
         google: "Oswald"
       headings-color: "#000000"
       headings-font-weight: 700
+      navbar-dark-color: "#000000"
+      navbar-dark-hover-color: "#0056b3"
+      navbar-dark-active-color: "#000000"
+      navbar-light-color: "#000000"
+      navbar-light-hover-color: "#0056b3"
+      navbar-light-active-color: "#000000"
       link-color: "#8A6400"
       link-hover-color: "#000000"
       enable-rounded: false
@@ -25,15 +31,15 @@ output:
 
 ## Motivation and Related Work 
 
-As an avid NYC birder, I look through my binoculars each weekend. And what do I see? Pigeons. From a distance, these birds are, at most, a minor nuisance (as they scare away other birds). However, to many people, they are enough of a bother to submit pigeon-related complaints via 311. We were curious to investigate the issues these pigeons cause in the lives of New Yorkers. 
+Pigeons are some of the most enduring members of the New York City community. Love them or hate them, they are an unavoidable part of city life. We set out to examine the role these pigeons play in NYC by looking at the 311 pigeon-related complaints made against them.  
 
-We were inspired by the local New York City birding community and the tradition of urban birding. Both amateur birders and ornithologists have worked together to produce a number of related studies investigating [population trends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11066430/), [adaptation to city environments](https://newsroom.ucla.edu/releases/characteristics-birds-urban-environment), and [interactions with humans](https://espace.library.uq.edu.au/view/UQ:290536). 
+We were inspired by the local New York City birding community and the tradition of urban birding. Both amateur birders and ornithologists have worked together to produce a number of related studies investigating pigeon [population trends](https://pmc.ncbi.nlm.nih.gov/articles/PMC11066430/), [adaptation to city environments](https://newsroom.ucla.edu/releases/characteristics-birds-urban-environment), and [interactions with humans](https://espace.library.uq.edu.au/view/UQ:290536). 
 
-Additionally, we were interested in whether non-responsiveness to pigeon-related complaints could be representative of larger issues of government negligence. 
+Additionally, we were interested in whether non-responsiveness to pigeon-related complaints could be representative of larger issues of government negligence by analyzing trends in complaint resolution across neighborhoods and income levels. 
 
 ## Our Questions
 
-We began with a number of **initial questions**: 
+We began with a number of [initial questions]{.underline}: 
 
 1) What are the types of pigeon-related complaints made to 311 by New York City residents?
 
@@ -41,7 +47,7 @@ We began with a number of **initial questions**:
 
 3) Are there correlations between pigeon-related complaints and pigeon sightings in eBird? 
 
-Once we familiarized ourselves with the data, our questions **evolved**: 
+Once we familiarized ourselves with the data, our questions [evolved]{.underline}: 
 
 1) Are there areas where pigeon-related complaints are resolved more slowly or quickly? 
 
@@ -53,7 +59,7 @@ Once we familiarized ourselves with the data, our questions **evolved**:
 
 ### Data Sources, Collection, and Cleaning 
 
-This analysis incorporated data from **four sources**: 
+This analysis incorporated data from [four sources]{.underline}: 
 
 1) [311 Pigeon Complaint Data](https://data.cityofnewyork.us/Social-Services/contains-Pigeon-/iea7-sinw/about_data). NYC Open Data. 
 
@@ -71,13 +77,13 @@ To investigate how pigeon-related 311 complaints and complaint resolution relate
 
 4) [NYC Transit Accessibility Data](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-explorer/accessibility/). Government of the City of New York.
 
-To investigate whether transit accessibility could be associated with spatial patterns in complaint non-closure we used data from NYC.gov which provided transit accessibility data by nyc neighborhood.
+To investigate whether transit accessibility could be associated with spatial patterns in complaint non-closure we used data from NYC.gov which provided transit accessibility data by NYC neighborhood.
 
 ### Data Wrangling 
 
 We combined our cleaned 311 pigeon-related complaint data `pigeon_311_df` with our census income data `income_df` to produce a merged dataset `pigeon_311_df`. We also loaded and processed the eBird data `pigeon_ebird_df`, which included subsetting the data by NYC boundary to focus solely on pigeon sightings within NYC. 
 
-Our final `pigeon_311_df` dataset included a number of **key variables**:
+Our final `pigeon_311_df` dataset included a number of [key variables]{.underline}:
 
 - `unique_key` the identifier of each unique report made to 311 regarding pigeons 
 
@@ -146,7 +152,7 @@ We mapped the distribution of locations of pigeon-related 311 complaints across 
 knitr::include_graphics("figures/complaint_location_map.png") 
 ```
 
-We then investigated the locations of pigeon eBird sightings were most abundant in Manahattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird subscriptions. 
+We then investigated the locations of pigeon eBird sightings were most abundant in Manhattan and Northwestern Brooklyn. Central Park and Prospect Park have very high concentrations of pigeon sightings, likely due to more frequent visiting by those with eBird subscriptions. 
 
 ```{r, echo = FALSE}
 knitr::include_graphics("figures/sighting_location_map.png") 
@@ -199,11 +205,11 @@ readRDS("data/complaint_resolution_borough.rds")
 ## Additional Analysis
 
 ### Local Moran's I  
-In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns on non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Global and Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
+In exploratory analyses, we noticed a significant number of 311 calls which were never closed or took a very long time to close. We feared that the patterns of non-closure could be non-uniform across the city, which could contaminate any inferences we hoped to make about patterns of 311 calls. To test this hypothesis, we used Global and Local Moran's I to examine whether neighborhoods with a high proportion of 311 calls not closed by public transit could be scattered in a non-random pattern across the city.
 
-We first grouped the data according to nta neighborhood tract and calculated the proportion of 311 calls never closed in each neighborhood. While most calls get closed eventually, we operated under the assumption that our data capture a random snapshot of non-closure patterns in the city across time, making the proportion of closed calls in each neighborhood representative of that neighborhood's average. Global Moran's I tests whether neighborhoods which share a border have similarly high or similarly low levels of call openness. A significant test indicates non-randomness in closure rates across the map. Global Moran's I indicated significant positive spatial autocorrelation in the percentage of closed complains, I = 0.102, $\mathbb{E}[I] = -0.005$ , z = 2.1615, p < .01533 (queen contiguity, row-standardized weights, n = 193). This finding suggests that there is non-random variation in the pattern on non-closure rates across nyc.
+We first grouped the data according to nta neighborhood tract and calculated the proportion of 311 calls never closed in each neighborhood. While most calls get closed eventually, we operated under the assumption that our data captures a random snapshot of non-closure patterns in the city across time, making the proportion of closed calls in each neighborhood representative of that neighborhood's average. Global Moran's I tests whether neighborhoods which share a border have similarly high or similarly low levels of call openness. A significant test indicates non-randomness in closure rates across the map. Global Moran's I indicated significant positive spatial autocorrelation in the percentage of closed complaints, I = 0.102, $\mathbb{E}[I] = -0.005$ , z = 2.1615, p < .01533 (queen contiguity, row-standardized weights, n = 193). This finding suggests that there is non-random variation in the pattern on non-closure rates across NYC
 
-Upon further analysis, we used Local Moran's I to analyze specific spatial patterns in call openness.Local Moran's I found three distinct clusters across the city that contained non-random variation in proportion of non-closed complaints.
+Upon further analysis, we used Local Moran's I to analyze specific spatial patterns in call openness. Local Moran's I found three distinct clusters across the city that contained non-random variation in proportion of non-closed complaints.
 
 ```{r, echo = FALSE}
 knitr::include_graphics("figures/local_moran_clusters.png") 
@@ -224,7 +230,3 @@ We were curious to investigate the issues pigeons cause in the lives of New York
 Our geospatial analysis revealed a non-random spatial distribution of open calls across the city. We found three distinct clusters of neighborhoods that had correlated proportions of call closure at the time of data collection. We attempted to unpack these findings by analyzing public transit accessibility data and cluster membership. Our findings suggested that neighborhood public transit accessibility may be correlated with high rates of complaint non-closure. However, these comparisons are purely heuristic and would require more thorough statistical analysis before making causal or statistically valid associative claims.
 
 Overall, these results suggest unique patterns in pigeon sightings and 311 calls across the city, but leave a gap for further analysis into the non-random distributions of these data. Future work could use these data to better understand temporal changes in pigeon-related 311 calls and rates of closure that may be impacted by weather or external factors affecting pigeon behavior.
-
-## Citations 
-
-NYC Parks. NYC’s Most Iconic Residents: Pigeons. https://www.nycgovparks.org/learn/wildlife-in-new-york-city/pigeons.

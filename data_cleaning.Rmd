@@ -1,7 +1,8 @@
 ---
-title: "Data Cleaning"
+title: "Data & Methods"
 output: 
   html_document:
+    code_folding: hide
     toc: true
     toc_float: true
     theme:
@@ -17,6 +18,12 @@ output:
         google: "Oswald"
       headings-color: "#000000"
       headings-font-weight: 700
+      navbar-dark-color: "#000000"
+      navbar-dark-hover-color: "#0056b3"
+      navbar-dark-active-color: "#000000"
+      navbar-light-color: "#000000"
+      navbar-light-hover-color: "#0056b3"
+      navbar-light-active-color: "#000000"
       link-color: "#8A6400"
       link-hover-color: "#000000"
       enable-rounded: false

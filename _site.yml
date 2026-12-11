@@ -4,7 +4,7 @@ navbar:
   left:
     - text: "Home"
       href: index.html
-    - text: "Data Cleaning"
+    - text: "Data & Methods"
       href: data_cleaning.html
     - text: "Final Report"
       href: final_report.html
