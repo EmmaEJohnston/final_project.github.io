@@ -2,6 +2,7 @@
 title: "311, What's Your Emergency? Pigeons."
 output: 
   html_document:
+    code_folding: hide
     toc: true
     toc_float: true
     theme:
@@ -70,23 +71,15 @@ Despite their colorful history, pigeons today are less appreciated than they onc
 
 ## Meet the Team
 
-<img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"> 
+<img src="pigeon_team.jpeg" style="width:55%; display: block; margin: 0 auto;"> 
 
-Giuliana Motta (gem2176)
-
-<img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"> 
-
-Jonathan Morris (jsm2298)
-
-<img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"> 
-
-Max Hyman (mjh2289)
-
-<img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"> 
-
-Emma Johnston (eej2124)
+Giuliana Motta, Jonathan Morris, Max Hyman, Emma Johnston 
 
 <br> <br>
 
 ## Screencast 
 
+```{r}
+library(vembedr)
+embed_url("https://www.youtube.com/watch?v=hviWiWA3_ck ")
+```

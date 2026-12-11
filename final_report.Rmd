@@ -105,7 +105,7 @@ Our final `pigeon_311_df` dataset included a number of [key variables]{.underlin
 
 - `borough` the borough the report was made in 
 
-- `location_type` the type of building involved in the report, including `1-2 Family Dwelling`, `3+ Family Apartment Building`, `Commercial Building`, `1-2 Family Mixed Use Building`, and `3+ Family Mixed Use Building` 
+- `location_type` the type of building involved in the report, including `1-2 Family Dwelling`, `3+ Family Apartment Building`, `Commercial Building`, `1-2 Family Mixed Use Building`, `3+ Family Mixed Use Building`, and `Other`
 
 - `complaint_type` the type of complaint made, either `Unsanitary Pigeon Condition` or `Trapping Pigeon` 
 
@@ -230,3 +230,10 @@ We were curious to investigate the issues pigeons cause in the lives of New York
 Our geospatial analysis revealed a non-random spatial distribution of open calls across the city. We found three distinct clusters of neighborhoods that had correlated proportions of call closure at the time of data collection. We attempted to unpack these findings by analyzing public transit accessibility data and cluster membership. Our findings suggested that neighborhood public transit accessibility may be correlated with high rates of complaint non-closure. However, these comparisons are purely heuristic and would require more thorough statistical analysis before making causal or statistically valid associative claims.
 
 Overall, these results suggest unique patterns in pigeon sightings and 311 calls across the city, but leave a gap for further analysis into the non-random distributions of these data. Future work could use these data to better understand temporal changes in pigeon-related 311 calls and rates of closure that may be impacted by weather or external factors affecting pigeon behavior.
+
+## Team 
+Giuliana Motta (gem2176)
+Jonathan Morris (jsm2298)
+Max Hyman (mjh2289)
+Emma Johnston (eej2124)
+

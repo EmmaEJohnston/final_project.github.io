@@ -27,8 +27,10 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/vembedr-0.1.5/css/vembedr.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
@@ -215,6 +217,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -329,7 +334,7 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://www.youtube.com">
+  <a href="https://www.youtube.com/watch?v=hviWiWA3_ck">
     <span class="fa fa-youtube fa-lg"></span>
      
   </a>
@@ -346,6 +351,14 @@ div.tocify {
 </div><!--/.navbar -->
 
 <div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
 
@@ -408,18 +421,19 @@ and eBird pigeon sightings.</p>
 </div>
 <div id="meet-the-team" class="section level2">
 <h2>Meet the Team</h2>
-<p><img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"></p>
-<p>Giuliana Motta (gem2176)</p>
-<p><img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"></p>
-<p>Jonathan Morris (jsm2298)</p>
-<p><img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"></p>
-<p>Max Hyman (mjh2289)</p>
-<p><img src="pigeon.jpeg" style="width:25%; display: block; margin: 0 auto;"></p>
-<p>Emma Johnston (eej2124)</p>
+<p><img src="pigeon_team.jpeg" style="width:55%; display: block; margin: 0 auto;"></p>
+<p>Giuliana Motta, Jonathan Morris, Max Hyman, Emma Johnston</p>
 <p><br> <br></p>
 </div>
 <div id="screencast" class="section level2">
 <h2>Screencast</h2>
+<pre class="r"><code>library(vembedr)
+embed_url(&quot;https://www.youtube.com/watch?v=hviWiWA3_ck &quot;)</code></pre>
+<div class="vembedr">
+<div>
+<iframe src="https://www.youtube.com/embed/hviWiWA3_ck " width="533" height="300" frameborder="0" allowfullscreen="" data-external="1"></iframe>
+</div>
+</div>
 </div>
 
 
@@ -457,6 +471,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

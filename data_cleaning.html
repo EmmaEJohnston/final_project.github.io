@@ -333,7 +333,7 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://www.youtube.com">
+  <a href="https://www.youtube.com/watch?v=hviWiWA3_ck">
     <span class="fa fa-youtube fa-lg"></span>
      
   </a>
@@ -519,15 +519,6 @@ nta &lt;- st_read(&quot;https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/que
 ## Load proximity data:
 proximity_df = read_csv(&quot;data/proximity.csv&quot;) |&gt; 
   mutate(ntaname = Geography)
-## Rows: 203 Columns: 11
-## ── Column specification ────────────────────────────────────────────────────────
-## Delimiter: &quot;,&quot;
-## chr (6): GeoTypePretty, GeoTypeDesc, BoroID, Borough, Geography, Area
-## dbl (4): TimePeriod, GeoID, GeoRank, Percent
-## num (1): Number
-## 
-## ℹ Use `spec()` to retrieve the full column specification for this data.
-## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 nta = nta |&gt; 
   left_join(proximity_df, by = &quot;ntaname&quot;)

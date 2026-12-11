@@ -178,7 +178,7 @@ pigeon_ebird_df <- st_join(pigeon_ebird_df, nyc, left = FALSE)
 ```
 
 #### Add transit accessibility data and nyc neighborhood data:
-```{r}
+```{r message = FALSE}
 ## Load neighborhood bounds:
 nta <- st_read("https://data.cityofnewyork.us/api/v3/views/9nt8-h7nd/query.geojson?accessType=DOWNLOAD",
                quiet = TRUE) |>
