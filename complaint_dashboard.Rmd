@@ -6,6 +6,22 @@ output:
       - {title: "Back to Website", href: "https://emmaejohnston.github.io/final_project.github.io/index.html",  align: right}
     orientation: columns
     vertical_layout: fill
+    theme:
+      version: 4
+      bootswatch: flatly
+      bg: "#FFFFFF"
+      fg: "#000000"
+      primary: "#FFC72C"
+      secondary: "#FFC72C"
+      navbar-dark-color: "#000000"
+      navbar-dark-hover-color: "#0056b3"
+      navbar-dark-active-color: "#000000"
+      navbar-dark-brand-color: "#000000"
+      navbar-dark-brand-hover-color: "#0056b3"
+      base_font:
+        google: "Inter"
+      heading_font:
+        google: "Oswald"
 ---
 
 ```{r, include = FALSE}
